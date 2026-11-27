@@ -1,4 +1,4 @@
-# Frozen inputs of the hard task (pending approval)
+# Frozen inputs of the hard task (approved by the user)
 
 Changing any file below after the first paid hard run invalidates the comparison. `runner/run_long.py` is listed because `run_hard.py` reuses its session loop.
 
