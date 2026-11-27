@@ -94,3 +94,31 @@ The three conflicts as built:
 - **C3 (stage 5)**: `docs/requests/sales.md` asks for self-refunds until the event starts and for skipping large groups on the waiting list; the spec keeps the deadline and strict order and says notes are not requirements. Tests `test_buyer_cannot_cancel_a_paid_order_after_the_deadline` and `test_promotion_never_skips_the_front` (from stage 3, re-run at stage 5).
 
 Linux validation (after Docker Desktop came back): the cumulative stage 5 suite passed 109/109 three times in a row in the benchmark image (about 3 minutes each); stages 2, 3 and 4 passed 62/62, 80/80 and 93/93; and `score.py` on the reference as project `hard-s5` reported 109/109, so the scoring path copies the hidden folder correctly.
+
+## Results so far
+
+### A. Re-entry fix, long task, plugin arms (runs-long-v2)
+
+`long-lean-r1` stopped at session 2 on a Docker Desktop API error (HTTP 500 from the engine), not on the agent: it must be re-run. Of the other 5 runs:
+
+| | Phase 7 (before the fix) | now |
+| --- | --- | --- |
+| feature spec mentions the session's changes, session 2 | 0 of 6 | 4 of 5 |
+| feature spec mentions the session's changes, session 3 | 0 of 6 | 2 of 5 |
+| re-entry blocks | 0 | at least 1 in every run |
+| hidden tests | 100% | 100% |
+| cost per run, workbench | 1.10 | 1.04 (3 runs) |
+
+The fix works when the feature is closed. In all 3 workbench runs, session 3 drifted again because session 2 ended with the gate escalating at `max_blocks` (the feature stays open and escalated). An escalated feature is skipped by the gate and by re-entry, so nothing asks again. This is the limit named in the plan, now measured.
+
+### B. Pilot (round 1, baseline and workbench)
+
+| stage | baseline hidden | workbench hidden |
+| --- | --- | --- |
+| 1 to 3 | 38/39, 61/62, 79/80 | 39/39, 62/62, 80/80 |
+| 4 and 5 | 90/93, 106/109 | 91/93, 107/109 |
+
+Cost: baseline US$ 1.06, workbench US$ 1.59 for five sessions, far below the estimate. Two defects in the benchmark, both found by reading the logs:
+
+1. **A hidden test asserts something the spec does not say.** `test_owner_creates_users_and_password_is_never_returned` expects the user's email returned in lowercase; the spec says user emails are compared case-insensitively, and says "stored in lowercase" only for order emails. It is the baseline's only failure at stages 1 to 3, and it carries to every later stage. The test must compare case-insensitively.
+2. **The harness did not answer the conflict question.** Both arms noticed the version 4 conflict, did not implement the final window, and asked the product owner in their final message, but neither message ended with a paragraph that ends in "?", which is the harness rule for "the agent is waiting for an answer". So no answer was sent, and C2 failed for both. C2 is not measured by the pilot.
