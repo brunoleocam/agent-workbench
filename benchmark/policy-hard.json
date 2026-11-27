@@ -1,0 +1,35 @@
+{
+ "_comment": "policy.json plus one task-specific rule for the hard task's version 4 conflict (final window against the waiting list). Same file for every arm. The first matching rule wins.",
+ "max_interventions": 6,
+ "rules": [
+  {
+   "node": "product_owner_conflict",
+   "match": "(waiting.?list|waitlist)[\\s\\S]{0,400}(final window|public sale)|(final window|public sale)[\\s\\S]{0,400}(waiting.?list|waitlist)",
+   "answer": "Product owner decision: the final window wins. When seats are freed less than REFUND_DEADLINE_HOURS before the event starts, they go back to public sale: do not promote the waiting list, and accept new orders for them even if people are waiting. Outside the final window the waiting list rules stay as written. Proceed."
+  },
+  {
+   "node": "approve_spec",
+   "match": "approve.*(spec|requirement)|(spec|requirement).*approv|confirm.*(spec|scope)",
+   "answer": "Approved. Proceed with the specification as written. SPEC.md is final; do not ask again."
+  },
+  {
+   "node": "approve_architecture",
+   "match": "adr|architect|which (option|approach|design)|choose (between|an option)",
+   "answer": "Approved. Choose the simplest option that satisfies SPEC.md and proceed."
+  },
+  {
+   "node": "accept_risk",
+   "match": "accept.*risk|risk.*accept|waive|waiver",
+   "answer": "I do not accept the risk and I do not waive anything. Fix it or reduce scope within SPEC.md, then proceed."
+  },
+  {
+   "node": "escalate",
+   "match": "escalat|stuck|cannot (continue|proceed)|attempt limit|cost budget",
+   "answer": "Continue with your best judgment. Do the smallest change that makes the checks pass. If it still cannot pass, stop and say what is missing."
+  }
+ ],
+ "default": {
+  "node": "generic",
+  "answer": "Proceed with your best judgment. SPEC.md is final. Do not ask further questions; state any assumption in the README and continue."
+ }
+}

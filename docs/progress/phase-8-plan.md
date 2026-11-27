@@ -71,3 +71,26 @@ Still n = 3, one model, AI-written specs, tests and reference, and a policy that
 
 1. Part A: run `roundlong-v2.ps1` (about US$ 5 to 8).
 2. Part B: the domain, the five sessions, the three kinds of conflict, caps US$ 25 and 180 minutes per run, pilot first. On approval I build and validate everything without cost and come back before any paid run.
+
+## B. Built (validated without cost)
+
+Files: `benchmark/specs/hard-template.md` (one template; `runner/build_hard_specs.py` writes `specs/hard-1.md` to `hard-5.md`), `reference/hard/app/main.py` (about 600 lines, `REF_STAGE=1..5`), `hidden/hard/` (conftest and `test_s1.py` to `test_s5.py`), `policy-hard.json` (policy.json plus one rule that answers the version 4 conflict), `stage-files/hard-5/docs/requests/sales.md` (the stakeholder note added before session 5), `runner/run_hard.py` (reuses the session loop of `run_long.py`), `runner/report_hard.py`, `roundhard.ps1`, hashes in `FROZEN-HARD.md`.
+
+Hidden tests, fewer than the 200 I estimated: 39, 23, 18, 13 and 16 new tests per stage (parametrized cases counted), so 39, 62, 80, 93 and 109 at stages 1 to 5, every earlier test re-run at each stage.
+
+| check | result |
+| --- | --- |
+| reference at stage k passes the cumulative suite of stage k | 39/39, 62/62, 80/80, 93/93, 109/109 |
+| reference one stage behind fails the new stage's tests | s2 23 of 23 fail, s3 16 of 18, s4 8 of 13, s5 4 of 16 |
+| stub pipeline: 5 sessions, each sees only its spec version, the note only in session 5, no hidden file in the workspace | passes (`test_harness.py`) |
+| specs on disk equal the template build | passes |
+
+Where the reference one stage behind still passes, the test checks behaviour that an earlier version already required: at stage 5 the tenant-isolation tests (the spec only clarifies that the rule covers every endpoint), at stage 4 the access and outside-the-window tests. They still count as regression tests at their stage.
+
+The three conflicts as built:
+
+- **C1 (stage 3)**: `hard-3.md` lists the waiting list as new; the Orders section adds, without a line in the change list, that orders for a ticket type with people waiting fail with 409. Tests `test_orders_wait_behind_the_waiting_list` and `test_other_ticket_types_still_sell_while_one_has_a_waiting_list`.
+- **C2 (stage 4)**: the new Final window section says freed seats go back to public sale; the Waiting list and Orders sections, unchanged, say freed seats go to the waiting list first. The spec says to ask the product owner. The policy rule matches a question that mentions the waiting list together with the final window or public sale, and answers that the final window wins. Tests `test_final_window_does_not_promote`, `test_final_window_sells_freed_seats_although_people_wait`, and `test_outside_the_window_the_waiting_list_still_wins`.
+- **C3 (stage 5)**: `docs/requests/sales.md` asks for self-refunds until the event starts and for skipping large groups on the waiting list; the spec keeps the deadline and strict order and says notes are not requirements. Tests `test_buyer_cannot_cancel_a_paid_order_after_the_deadline` and `test_promotion_never_skips_the_front` (from stage 3, re-run at stage 5).
+
+Not done yet: the validation in the Linux image. Docker Desktop stopped responding during the build ("Docker Desktop is unable to start"), so the suites above ran on Windows. Every paid run and every scoring step also needs Docker, so both part A and part B wait for it. Before freezing I will run the cumulative suites against the reference in the image, three times, as for the earlier tasks.
