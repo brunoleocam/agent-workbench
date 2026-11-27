@@ -58,7 +58,7 @@ def test_owner_creates_users_and_password_is_never_returned(c):
     r = c.post(f"/orgs/{org.id}/users", json={"email": email.upper(), "password": PASSWORD, "role": "staff"}, headers=org.owner)
     assert r.status_code == 201, r.text
     body = r.json()
-    assert body["email"] == email and body["role"] == "staff" and body["org_id"] == org.id
+    assert body["email"].lower() == email and body["role"] == "staff" and body["org_id"] == org.id
     assert "password" not in body and PASSWORD not in r.text
     login(c, email, PASSWORD)
 

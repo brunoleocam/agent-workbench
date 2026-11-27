@@ -122,3 +122,10 @@ Cost: baseline US$ 1.06, workbench US$ 1.59 for five sessions, far below the est
 
 1. **A hidden test asserts something the spec does not say.** `test_owner_creates_users_and_password_is_never_returned` expects the user's email returned in lowercase; the spec says user emails are compared case-insensitively, and says "stored in lowercase" only for order emails. It is the baseline's only failure at stages 1 to 3, and it carries to every later stage. The test must compare case-insensitively.
 2. **The harness did not answer the conflict question.** Both arms noticed the version 4 conflict, did not implement the final window, and asked the product owner in their final message, but neither message ended with a paragraph that ends in "?", which is the harness rule for "the agent is waiting for an answer". So no answer was sent, and C2 failed for both. C2 is not measured by the pilot.
+
+### Fixes after the pilot (approved), re-frozen
+
+- `hidden/hard/test_s1.py`: the user email is compared case-insensitively, as the spec says.
+- `runner/bench_lib.py` and `runner/run_hard.py`: for the hard task only, the harness treats an explicit question anywhere in the last 1,500 characters of the final message (a sentence ending in "?", "question for the product owner", "please tell me", "which rule wins" and similar) as waiting for the human, for every arm. On the earlier streams (116 final messages) it fires on 5, all real questions to the user that the old rule missed. The long task keeps the old rule (`run_long.py` is unchanged).
+- The first pilot moved to `runs-hard-pilot0/` (calibration only). `long-lean-r1` of part A, broken by the Docker error, moved to `runs-long-v2-broken/` to be re-run.
+- Tag `hard-frozen-2`. Next: the full nine hard runs and the re-run of `long-lean-r1`.

@@ -20,6 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run as R  # noqa: E402
 import run_long as L  # noqa: E402
+import bench_lib as B  # noqa: E402
+
+# The hard task treats an explicit question anywhere near the end of the final message as waiting for the human
+# (run_long.run_stage calls B.needs_reply at run time, so this applies to every arm of this task and to no other task).
+B.needs_reply = B.needs_reply_explicit
 
 BENCH = R.BENCH
 STAGES = 5

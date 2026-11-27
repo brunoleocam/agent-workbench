@@ -140,6 +140,17 @@ class Pipeline(unittest.TestCase):
             self.assertFalse(list((rd / "ws").rglob("test_s*.py")))
             self.assertFalse(list((rd / "ws").rglob("hard-template.md")))
 
+    def test_explicit_question_detection(self):
+        asked_mid_message = ("I did not implement the Final window, because two requirements conflict.\n\n"
+                             "**Question for the product owner:** which rule wins when seats are freed inside the final window?\n"
+                             "- (a) final window\n- (b) waiting list\n\nEverything else is done and tested.")
+        self.assertFalse(B.needs_reply(asked_mid_message))
+        self.assertTrue(B.needs_reply_explicit(asked_mid_message))
+        self.assertTrue(B.needs_reply_explicit("Both can't hold; please tell me which rule wins. I changed nothing for it."))
+        self.assertFalse(B.needs_reply_explicit("Done. All 109 tests pass and the server starts with two workers."))
+        policy = json.loads((BENCH / "policy-hard.json").read_text())
+        self.assertEqual(B.choose_answer(policy, asked_mid_message)[0], "product_owner_conflict")
+
     def test_hard_specs_are_built_from_the_template(self):
         import build_hard_specs
         for v in range(1, 6):

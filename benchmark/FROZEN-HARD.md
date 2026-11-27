@@ -1,6 +1,6 @@
-# Frozen inputs of the hard task (approved by the user)
+# Frozen inputs of the hard task (approved by the user; re-frozen after the pilot)
 
-Changing any file below after the first paid hard run invalidates the comparison. `runner/run_long.py` is listed because `run_hard.py` reuses its session loop.
+Changing any file below after the first paid hard run invalidates the comparison. `runner/run_long.py` is listed because `run_hard.py` reuses its session loop. Re-frozen after the first pilot found two benchmark defects (a hidden test that asserted lowercase user emails, which the spec does not require; and question detection that missed questions asked mid-message): `hidden/hard/test_s1.py`, `runner/bench_lib.py` and `runner/run_hard.py` changed. The first pilot is kept in `runs-hard-pilot0/` as calibration only.
 
 ```
 e96c20e751de923cf19a24a4bacb4e01259bea6d77b4e5bde02b91e8bc41e006 *specs/hard-template.md
@@ -15,14 +15,14 @@ fb5bdd9fa08649bd81549f906a240cd6ab27371176f0b67ca54ea051e7c1f8bc *policy-hard.js
 9d7b3e1c00c732fec967bcd846387d0d88b84bbb29a5682a03a644dfc79bbf07 *stage-files/hard-5/docs/requests/sales.md
 5b95ee5f832f43ba0fc6cda96e70041569a853a217260d589e76bf161963838b *hidden/common.py
 2f473b800fb1721afcaf1e1c0aa74170e4a3e637f57bcdff6d419350ddc23e10 *hidden/hard/conftest.py
-88a725f3a13109a159386ed81525fa79092c3b14c080435bf7c2ea8d92901bdf *hidden/hard/test_s1.py
+198e8769fd7b93298a9008cfacfac88b11766d02ecf8b1a4ef2c122fd211706b *hidden/hard/test_s1.py
 10745491b11e443e9399700420fdf5d31a896b046de097d1761edf2908cf885e *hidden/hard/test_s2.py
 3cd8883886120056ae2c3d7e09b58e93bf4f0aefea0ad9b7c06dee59c2c8acc5 *hidden/hard/test_s3.py
 40d4db743b6a6cc88f86b9632ac60326ea6082a78a8c1bd13ef6142b35ea1bb3 *hidden/hard/test_s4.py
 ed701d09d68c23b35a7fbee1b291622585bd1f5dba526f9555cfca79ab99ce5f *hidden/hard/test_s5.py
-5e4919777240a0a688aed52a493bd2d66a149573b2b62b020239e55395bef15d *runner/run_hard.py
+a8f359a973b4ff142591f45903fb8dab3d1651e263d2adedd2967ba3a3d2e940 *runner/run_hard.py
 700e5f1eb430a5e638a00c6b6cb834b289b8023fa81fde0d514fcde57dc6c57a *runner/run_long.py
 a3e487ce8798a190c32f2e0608398f03b52a56c2330078cd434109e226d1c5f9 *runner/run.py
-3149ae002e21abf8ebbbed933b5828bde251ced0a6c82f38af461bf9ac5ffff4 *runner/bench_lib.py
+614d5824a3027b28f6025265fe2006ed9801b709f859aa594a1b5d54fb8362ab *runner/bench_lib.py
 5ea40beef4463e6ef499d3db284900d9d72f2a02773ae98df9d761b07748b2eb *runner/score.py
 ```
