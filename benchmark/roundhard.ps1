@@ -12,6 +12,12 @@ foreach ($round in $rounds) {
     foreach ($arm in $arms) {
         if (Test-Path "benchmark/runs-hard/hard-$arm-r$round") { Write-Host "skip hard-$arm-r$round (already run)"; continue }
         python benchmark/runner/run_hard.py --arm $arm --round $round
+        $run = Get-Content "benchmark/runs-hard/hard-$arm-r$round/run.json" -Raw | ConvertFrom-Json
+        $text = Get-Content "benchmark/runs-hard/hard-$arm-r$round/stream-s$($run.stages.Count)-*.jsonl" -Raw
+        if ($run.stop_reason -like "*error*" -and $text -match '"api_error_status":(429|401|5\d\d)') {
+            Write-Host "STOP: hard-$arm-r$round hit an API error (rate limit, auth or server). Move that run folder out of benchmark/runs-hard and run this script again later."
+            exit 1
+        }
         foreach ($k in 1, 2, 3, 4, 5) {
             $scoreArgs = @("--run", "benchmark/runs-hard/hard-$arm-r$round/s$k")
             if ($k -lt 5) { $scoreArgs += "--skip-mutation" }
