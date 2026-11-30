@@ -1,6 +1,6 @@
 # Phase 8 plan: measure the re-entry fix, then a harder long task
 
-Status: part A is ready to run; part B is a design for approval. Nothing paid has run.
+Status: done. Results and verdict in `docs/progress/phase-8-report.md`.
 
 ## A. Measure the re-entry fix (PR 22)
 
