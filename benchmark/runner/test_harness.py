@@ -1,5 +1,6 @@
 """Harness tests (no network, no cost): python benchmark/runner/test_harness.py"""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -53,6 +54,13 @@ class Lib(unittest.TestCase):
         self.assertEqual(B.choose_answer(POLICY, "Which option for the ADR?")[0], "approve_architecture")
         self.assertEqual(B.choose_answer(POLICY, "Do you accept the risk?")[0], "accept_risk")
         self.assertEqual(B.choose_answer(POLICY, "Anything else?")[0], "generic")
+
+    def test_model_proof(self):
+        self.assertEqual(B.model_proof({"modelUsage": {"claude-haiku-5-5": {}}}, "claude-haiku-5-5"), (True, ["claude-haiku-5-5"]))
+        ok, seen = B.model_proof({"modelUsage": {"claude-haiku-5-5": {}, "claude-sonnet-5-5": {}}}, "claude-haiku-5-5")
+        self.assertFalse(ok)
+        self.assertEqual(seen, ["claude-haiku-5-5", "claude-sonnet-5-5"])
+        self.assertEqual(B.model_proof({}, "claude-haiku-5-5"), (True, []))  # no evidence either way
 
     def test_hidden_tests_not_in_agent_inputs(self):
         sys.path.insert(0, str(HERE))
@@ -139,6 +147,26 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(json.loads((rd / f"s{k}" / "run.json").read_text())["project"], f"hard-s{k}")
             self.assertFalse(list((rd / "ws").rglob("test_s*.py")))
             self.assertFalse(list((rd / "ws").rglob("hard-template.md")))
+
+    def test_hard_task_with_another_model(self):
+        stub = HERE / "claude_stub.cmd" if sys.platform == "win32" else HERE / "claude_stub.sh"
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            argv = [sys.executable, str(HERE / "run_hard.py"), "--arm", "baseline", "--round", "1", "--backend", "local",
+                    "--runs-dir", t, "--claude-bin", str(stub), "--model", "claude-haiku-5-5"]
+            r = subprocess.run(argv, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            run = json.loads((Path(t) / "hard-baseline-r1" / "run.json").read_text())
+            self.assertTrue(run["valid"], run)
+            self.assertEqual(run["model"], "claude-haiku-5-5")
+            self.assertEqual({m for s in run["stages"] for m in s["models"]}, {"claude-haiku-5-5"})
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:  # a second model in the session: invalid
+            argv[argv.index("--runs-dir") + 1] = t
+            r = subprocess.run(argv, capture_output=True, text=True, env=dict(os.environ, STUB_EXTRA_MODEL="claude-sonnet-5-5"))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            run = json.loads((Path(t) / "hard-baseline-r1" / "run.json").read_text())
+            self.assertFalse(run["valid"])
+            self.assertIn("INVALID_MODEL", run["stop_reason"])
+            self.assertEqual(len(run["stages"]), 1)
 
     def test_explicit_question_detection(self):
         asked_mid_message = ("I did not implement the Final window, because two requirements conflict.\n\n"

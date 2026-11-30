@@ -11,3 +11,5 @@ runs-hard/
 runs-hard-pilot0/
 runs-long-v2-broken/
 runs-hard-ratelimited/
+runs-hard-haiku/
+runs-hard-haiku-*/

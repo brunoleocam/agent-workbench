@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fake `claude` for harness tests: no network, no cost. Emits stream-json like Claude Code."""
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -33,4 +34,5 @@ print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", 
                   "usage": {"input_tokens": 10, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 0}}}))
 print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": text, "session_id": sid,
                   "total_cost_usd": 0.5, "duration_api_ms": 1000, "num_turns": 2,
+                  "modelUsage": {m: {"costUSD": 0.5} for m in [argv[argv.index("--model") + 1]] + os.environ.get("STUB_EXTRA_MODEL", "").split() if m},
                   "usage": {"input_tokens": 10, "output_tokens": 20, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 5}}))
