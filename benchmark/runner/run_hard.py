@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the hard task: five sessions on one project, one arm, one round.
 
-  python benchmark/runner/run_hard.py --arm workbench --round 1 [--runs-dir benchmark/runs-hard]
+  python benchmark/runner/run_hard.py --arm workbench --round 1 [--runs-dir benchmark/runs-hard] [--model claude-haiku-5-5]
 
 Same mechanics as run_long.py (whose session loop it reuses): session 1 gets specs/hard-1.md and prompt.txt; sessions 2
 to 5 each start a new Claude Code session in the same workspace with the next spec version and prompt-long-update.txt.
@@ -65,7 +65,9 @@ def main():
     ap.add_argument("--usd", type=float)
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--runs-dir", default=str(BENCH / "runs-hard"))
+    ap.add_argument("--model", default=R.FIXED["model"], help="Phase 8 used the default; Phase 9 runs claude-haiku-5-5")
     a = ap.parse_args()
+    R.FIXED["model"] = a.model
     if a.backend == "docker" and not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         raise SystemExit("set CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) in this shell")
     run_id = f"hard-{a.arm}-r{a.round}"
@@ -108,7 +110,7 @@ def main():
     run = {"run_id": run_id, "project": "hard", "arm": a.arm, "round": a.round, "model": R.FIXED["model"], "backend": a.backend,
            "caps": {"usd": cap_usd, "seconds": cap_s}, "stop_reason": stop_reason, "wall_seconds": round(time.time() - t0, 1),
            "stages": stages, "total": total, "plugin": plugin_info,
-           "valid": not stop_reason.startswith("stage 1: INVALID_ARM")}
+           "valid": not stop_reason.startswith("stage 1: INVALID_ARM") and "INVALID_MODEL" not in stop_reason}
     (rd / "run.json").write_text(json.dumps(run, indent=1), encoding="utf-8")
     print(json.dumps({"run_id": run_id, "stop_reason": stop_reason, "wall_seconds": run["wall_seconds"],
                       "cost_usd": round(total["cost_usd"], 2), "valid": run["valid"]}))

@@ -33,7 +33,7 @@ def stage_prompt(k):
 
 def run_stage(be, arm, k, rd, claude_bin, policy, spent, t0, cap_usd, cap_s):
     """One session (plus its resumed interventions). Returns the stage record, the new total spend and the events."""
-    session, interventions, results, events = None, [], [], []
+    session, interventions, results, events, models = None, [], [], [], set()
     stop_reason, turn, cost = "finished", 0, 0.0
     started = time.time()
     while True:
@@ -55,6 +55,11 @@ def run_stage(be, arm, k, rd, claude_bin, policy, spent, t0, cap_usd, cap_s):
             results.append(res)
             cost += float(res.get("total_cost_usd", 0) or 0)
             session = res.get("session_id") or session
+            model_ok, seen = B.model_proof(res, R.FIXED["model"])
+            models.update(seen)
+            if not model_ok:
+                stop_reason = "INVALID_MODEL: %s used, expected %s" % (seen, R.FIXED["model"])
+                break
         if k == 1 and turn == 1:
             expected = "/opt/plugin" if claude_bin == "claude" else str(R.PLUGIN_LOCAL[0])
             proof = B.arm_proof(B.init_event(ev), arm, expected)
@@ -82,7 +87,7 @@ def run_stage(be, arm, k, rd, claude_bin, policy, spent, t0, cap_usd, cap_s):
               "usage": B.usage_totals(results), "interventions": interventions, "intervention_count": len(interventions),
               "skills_used": skills, "agents_used": agents, "tool_calls": len(calls),
               "calls_before_first_write": (first_write - 1) if first_write else len(calls),
-              "first_call_tokens": B.first_call_tokens(events)}
+              "first_call_tokens": B.first_call_tokens(events), "models": sorted(models)}
     return record, spent + cost, events
 
 

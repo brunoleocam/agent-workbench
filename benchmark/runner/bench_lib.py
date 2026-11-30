@@ -61,6 +61,13 @@ def arm_proof(init, arm, expected_plugin_path=None):
             "agents": len(agents), "wb_skills": len(wb_skills)}
 
 
+def model_proof(result, model):
+    """Every model listed in a result's modelUsage must be the requested one (a subagent on another model would mix
+    two models into one arm). Returns (ok, models_seen). No modelUsage means no evidence either way: ok."""
+    seen = sorted((result or {}).get("modelUsage") or {})
+    return all(m.startswith(model) for m in seen), seen
+
+
 def last_result(events):
     for e in reversed(events):
         if e.get("type") == "result":

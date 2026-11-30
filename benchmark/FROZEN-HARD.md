@@ -26,3 +26,23 @@ a3e487ce8798a190c32f2e0608398f03b52a56c2330078cd434109e226d1c5f9 *runner/run.py
 614d5824a3027b28f6025265fe2006ed9801b709f859aa594a1b5d54fb8362ab *runner/bench_lib.py
 5ea40beef4463e6ef499d3db284900d9d72f2a02773ae98df9d761b07748b2eb *runner/score.py
 ```
+
+## Phase 9 (Haiku 5.5 and relevant mutants)
+
+The task inputs above (specs, prompts, policy, stage files, hidden tests) are unchanged; their hashes still match. Three runner files changed, and two files are new:
+
+- `runner/run_hard.py`: a `--model` option. The default is still Sonnet 5.5, so Phase 8 can be reproduced.
+- `runner/run_long.py` and `runner/bench_lib.py`: model proof. Each session's `modelUsage` must list only the requested model; otherwise the run stops as `INVALID_MODEL` and is invalid. All 108 session results of Phase 8 (parts A and B) list only `claude-sonnet-5-5`, so the check would not have changed any earlier run.
+- New: `roundhard-haiku.ps1`, which writes to `runs-hard-haiku/`, and `runner/relevant.py`, the relevant-mutant catch rate. `runner/mutation.py` is unchanged; it is listed because `relevant.py` takes its operators and sample from it.
+- The plugin (`agents/`, `skills/`, `rules/`, `hooks/`, `agent-system/`) is identical to `main`.
+
+Tag: `haiku-frozen`.
+
+```
+6a058766990e740480be1465a1d00e07c2e12638bf0dbbbcfb2dfabe1243465e *runner/run_hard.py
+2d623cd82cee136e2518384e6abb77a4f714614469d44cb6c647cc69450836fe *runner/run_long.py
+1d0fbf5263a3dfa2e5fe1da409a804f45979789c5313dd6617680dfb885c067b *runner/bench_lib.py
+c8c8a692db6e9667a66b7e64f414abffe713cbce1c5709e21eed9343400f7b8b *runner/relevant.py
+d33d2120add735763b680d4ca1777683db23e32f0dce3b50d32cb2d140fd73ac *runner/mutation.py
+e92f5e157f35f67cb8d13eaa6751cdb321636bddb35cae25167542f969096fcc *roundhard-haiku.ps1
+```
