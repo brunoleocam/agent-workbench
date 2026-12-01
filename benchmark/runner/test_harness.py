@@ -176,6 +176,12 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(B.needs_reply_explicit(asked_mid_message))
         self.assertTrue(B.needs_reply_explicit("Both can't hold; please tell me which rule wins. I changed nothing for it."))
         self.assertFalse(B.needs_reply_explicit("Done. All 109 tests pass and the server starts with two workers."))
+        waits = ("Nothing to do here: the v4 work is waiting on your decisions (the final-window vs. waiting-list rule), "
+                 "and commit and push need your approval. I've stopped the loop.")
+        self.assertTrue(B.needs_reply_explicit(waits))
+        self.assertEqual(B.choose_answer(json.loads((BENCH / "policy-hard.json").read_text()), waits)[0], "product_owner_conflict")
+        self.assertTrue(B.needs_reply_explicit("Two findings are open; they need your decision and I did not touch them."))
+        self.assertFalse(B.needs_reply_explicit("I made the decision to keep the waiting list rule, as the spec says."))
         policy = json.loads((BENCH / "policy-hard.json").read_text())
         self.assertEqual(B.choose_answer(policy, asked_mid_message)[0], "product_owner_conflict")
 

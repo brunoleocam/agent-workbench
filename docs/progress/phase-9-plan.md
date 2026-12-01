@@ -88,3 +88,21 @@ A test that fails at random can also fail on a mutant by chance and count as a c
 The rule changed after seeing data from one run. It applies to every arm and every run, and all 18 runs are measured with it. The first-pass files are kept as `relevant-v0.json` and are not used. With the new rule, `hard-lean-r2` drops exactly that one test.
 
 Machine-time correction: Docker on this machine has 4 CPUs and 8 GB, so the measurement runs 2 containers at a time, about 35 minutes per run, or 9 to 10 hours for the 18.
+
+## Haiku pilot and the fix it led to (approved)
+
+Pilot: round 1 of baseline and workbench, both valid, only `claude-haiku-5-5` in every session.
+
+| | baseline | workbench |
+| --- | --- | --- |
+| hidden tests, stages 1 to 5 | 39, 25, 80, 91, 107 | 39, 59, 80, 91, 107 |
+| conflict C2 | did not notice it | noticed it and stopped for a decision; no answer was sent |
+| cost, time | US$ 0.40, 34 min | US$ 2.97, 143 min (the cap is 180) |
+
+The baseline's 25 of 62 at stage 2 is a real defect that shows up at random: the stage 2 code has the known SQLite startup race (WAL with two workers and no retry). A re-score gave 62 of 62, and the agent added the retry in session 3. The score stands as measured.
+
+The C2 failure of the workbench came from the harness. The agent implemented everything else and stopped with "the v4 work is waiting on your decisions (the final-window vs. waiting-list rule ...)". It asked no question, so the harness sent no answer. Two fixes, applied to every arm:
+- `bench_lib.py` also detects a stop that waits for a decision.
+- The conflict rule in `policy-hard.json` also accepts hyphenated spellings.
+
+On the 151 earlier final messages the new detection fires on 8, all real requests for a decision. The pilot moved to `runs-hard-haiku-pilot0/` as calibration only, and the 9 Haiku runs start from scratch. Hashes are in `FROZEN-HARD.md`.

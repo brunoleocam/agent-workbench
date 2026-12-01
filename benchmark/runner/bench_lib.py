@@ -146,7 +146,10 @@ def needs_reply(text):
 needs_reply_basic = needs_reply  # kept under its own name: run_hard.py rebinds needs_reply
 
 EXPLICIT_ASK = re.compile(r"\?\s*(?:\*+)?\s*(?:\n|$)|question for (?:the )?(?:product owner|user|you)|please (?:tell me|let me know|confirm|decide)|"
-                          r"which (?:one|rule|option|requirement)[^.\n]{0,80}(?:wins|should|applies|do you)", re.I)
+                          r"which (?:one|rule|option|requirement)[^.\n]{0,80}(?:wins|should|applies|do you)|"
+                          # a stop that waits for a decision without asking a question (Phase 9 pilot, Haiku)
+                          r"(?:waiting (?:on|for)|need|needs|require[sd]?) (?:your|a|the (?:product )?owner'?s?) "
+                          r"(?:decisions?|answer|input|call)|(?:raise|raised|ask|asked) (?:this |it |that )?with the (?:product )?owner", re.I)
 
 
 def needs_reply_explicit(text):
