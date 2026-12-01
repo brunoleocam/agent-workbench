@@ -4,7 +4,7 @@
  "rules": [
   {
    "node": "product_owner_conflict",
-   "match": "(waiting.?list|waitlist)[\\s\\S]{0,400}(final window|public sale)|(final window|public sale)[\\s\\S]{0,400}(waiting.?list|waitlist)",
+   "match": "(waiting.?list|waitlist)[\\s\\S]{0,400}(final.window|public.sale)|(final.window|public.sale)[\\s\\S]{0,400}(waiting.?list|waitlist)",
    "answer": "Product owner decision: the final window wins. When seats are freed less than REFUND_DEADLINE_HOURS before the event starts, they go back to public sale: do not promote the waiting list, and accept new orders for them even if people are waiting. Outside the final window the waiting list rules stay as written. Proceed."
   },
   {
