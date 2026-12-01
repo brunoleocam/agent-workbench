@@ -8,7 +8,8 @@ the plain mutation score, which counts every mutant.
 Mutants come from runner/mutation.py: same operators, same seeded shuffle of the same pool, the first --max that
 compile. Per mutant the agent's suite runs first (fast, -x), then the hidden suite with -x, minus the hidden tests that
 do not pass twice on the unmutated code (so a flaky or failing test cannot make a mutant look relevant). If no hidden
-test is kept, nothing can be relevant and the rate is reported as n/a.
+test is kept, nothing can be relevant and the rate is reported as n/a. The agent's suite is treated the same way: its
+tests that fail on any of three runs of the unmutated code are deselected (recorded as agent_tests_dropped).
 
 Host:
   python benchmark/runner/relevant.py run --parallel 4 benchmark/runs-hard/hard-*-r*      # writes <run>/s5/relevant.json
@@ -55,13 +56,36 @@ def hidden_outcomes(root, hidden, timeout):
     return out
 
 
+def agent_failures(root, timeout):
+    """Node ids of the agent's tests that fail or error in one full run, from pytest's own short summary."""
+    e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    try:
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE"], cwd=root, env=e,
+                           capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+    if r.returncode not in (0, 1):
+        return None  # collection error, no tests, interrupted
+    return {ln.split(" ", 1)[1].split(" - ")[0].strip() for ln in r.stdout.splitlines() if ln.startswith(("FAILED ", "ERROR "))}
+
+
 def inner(a):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import mutation as M  # same operators and sample as the plain mutation score
 
     root, hidden = Path(a.root), Path(a.hidden)
-    if pytest(["-x"], root, a.timeout) != 0:
-        print(json.dumps({"catch_rate": None, "reason": "agent tests do not pass unmutated"}))
+    # The agent's suite gets the same treatment as the hidden one: a test that fails on any of three runs of the
+    # unmutated code is deselected, so a flaky test cannot make a mutant look caught.
+    flaky = set()
+    for _ in range(3):
+        f = agent_failures(root, a.timeout)
+        if f is None:
+            print(json.dumps({"catch_rate": None, "reason": "agent suite does not run on the unmutated code"}))
+            return
+        flaky |= f
+    deselect = [x for node in sorted(flaky) for x in ("--deselect", node)]
+    if pytest(["-x", *deselect], root, a.timeout) != 0:
+        print(json.dumps({"catch_rate": None, "reason": "agent suite still fails after deselecting", "agent_tests_dropped": sorted(flaky)}))
         return
     first, second = hidden_outcomes(root, hidden, a.hidden_timeout), hidden_outcomes(root, hidden, a.hidden_timeout)
     keep = sorted(n for n, ok in first.items() if ok and second.get(n))  # passes twice on the unmutated code
@@ -92,7 +116,7 @@ def inner(a):
             continue
         f.write_text(mutated, encoding="utf-8")
         try:
-            agent = pytest(["-x"], root, a.timeout)
+            agent = pytest(["-x", *deselect], root, a.timeout)
             hid = pytest(["-x", *keep], root, a.hidden_timeout, {"APP_DIR": str(root)})
         finally:
             f.write_text(orig, encoding="utf-8")
@@ -102,7 +126,7 @@ def inner(a):
     rel = [m for m in out if m["relevant"]]
     print(json.dumps({"catch_rate": (sum(m["caught"] for m in rel) / len(rel)) if rel else None,
                       "relevant": len(rel), "caught": sum(m["caught"] for m in rel), "mutants": len(out),
-                      "pool": len(pool), "hidden_tests_kept": len(keep), "hidden_tests_dropped": dropped,
+                      "pool": len(pool), "hidden_tests_kept": len(keep), "hidden_tests_dropped": dropped, "agent_tests_dropped": sorted(flaky),
                       "seconds": round(time.time() - t0), "partial": len(out) < min(a.max, len(pool)), "detail": out}))
 
 

@@ -42,7 +42,7 @@ Tag: `haiku-frozen`.
 6a058766990e740480be1465a1d00e07c2e12638bf0dbbbcfb2dfabe1243465e *runner/run_hard.py
 2d623cd82cee136e2518384e6abb77a4f714614469d44cb6c647cc69450836fe *runner/run_long.py
 1d0fbf5263a3dfa2e5fe1da409a804f45979789c5313dd6617680dfb885c067b *runner/bench_lib.py
-c8c8a692db6e9667a66b7e64f414abffe713cbce1c5709e21eed9343400f7b8b *runner/relevant.py
+db404f344557f5a8296acb2e988eb53e2125a20fb5e1e6c1895e80e2ee84ca9d *runner/relevant.py
 d33d2120add735763b680d4ca1777683db23e32f0dce3b50d32cb2d140fd73ac *runner/mutation.py
 e92f5e157f35f67cb8d13eaa6751cdb321636bddb35cae25167542f969096fcc *roundhard-haiku.ps1
 ```

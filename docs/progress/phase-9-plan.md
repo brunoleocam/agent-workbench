@@ -78,3 +78,13 @@ In every case the README and the reports say what was and was not shown.
 3. The decision rules and the table of outcomes above, fixed before any run.
 
 Once approved, I build and validate everything without cost and come back before the pilot.
+
+## Change after the first measurement (before any Haiku run)
+
+The first pass of experiment 2 on the 9 Sonnet runs could not measure `hard-lean-r2`. One of its own tests, `test_concurrent_pay_cancel_and_same_key_across_workers`, fails on the unmutated code in 2 of 6 runs. The app has a real race, which the hidden suite does not test: a concurrent pay and cancel of the same order can both succeed.
+
+A test that fails at random can also fail on a mutant by chance and count as a catch, in any run. So the agent's suite now gets the same rule as the hidden suite: a test that fails on any of three runs of the unmutated code is deselected and recorded as `agent_tests_dropped`.
+
+The rule changed after seeing data from one run. It applies to every arm and every run, and all 18 runs are measured with it. The first-pass files are kept as `relevant-v0.json` and are not used. With the new rule, `hard-lean-r2` drops exactly that one test.
+
+Machine-time correction: Docker on this machine has 4 CPUs and 8 GB, so the measurement runs 2 containers at a time, about 35 minutes per run, or 9 to 10 hours for the 18.
