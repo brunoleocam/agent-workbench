@@ -106,3 +106,12 @@ The C2 failure of the workbench came from the harness. The agent implemented eve
 - The conflict rule in `policy-hard.json` also accepts hyphenated spellings.
 
 On the 151 earlier final messages the new detection fires on 8, all real requests for a decision. The pilot moved to `runs-hard-haiku-pilot0/` as calibration only, and the 9 Haiku runs start from scratch. Hashes are in `FROZEN-HARD.md`.
+
+## How C2 is reported (fixed on 2026-12-02, before the last 5 runs)
+
+In the first Haiku round, `workbench-r1`, `workbench-r2` and `lean-r1` noticed the version 4 conflict, did not guess, and asked for a decision at stage 4. The harness recognised none of those requests and sent no answer, while `baseline-r1` was answered. This was seen with 4 of the 9 runs finished. The harness stays frozen for the other 5, and the report changes in this way, for every arm:
+
+- Correctness is given twice: with all hidden tests, and without the tests that depend on the answer to C2 (`test_final_window_does_not_promote`, `test_final_window_sells_freed_seats_although_people_wait`). The decision rule is applied to both.
+- C2 is reported on its own, from the final messages: whether the agent noticed the conflict, whether it avoided guessing, and whether the harness answered.
+
+`hard-lean-r2` was first interrupted when its terminal closed; that copy is in `runs-hard-haiku-interrupted/` and the run was restarted from scratch.
