@@ -26,3 +26,25 @@ a3e487ce8798a190c32f2e0608398f03b52a56c2330078cd434109e226d1c5f9 *runner/run.py
 614d5824a3027b28f6025265fe2006ed9801b709f859aa594a1b5d54fb8362ab *runner/bench_lib.py
 5ea40beef4463e6ef499d3db284900d9d72f2a02773ae98df9d761b07748b2eb *runner/score.py
 ```
+
+## Phase 9 (Haiku 5.5 and relevant mutants)
+
+The task inputs above are unchanged (specs, prompts, stage files, hidden tests), except `policy-hard.json` after the pilot (see below), whose new hash is listed here. Three runner files changed, and two files are new:
+
+- `runner/run_hard.py`: a `--model` option. The default is still Sonnet 5.5, so Phase 8 can be reproduced.
+- `runner/run_long.py` and `runner/bench_lib.py`: model proof. Each session's `modelUsage` must list only the requested model; otherwise the run stops as `INVALID_MODEL` and is invalid. All 108 session results of Phase 8 (parts A and B) list only `claude-sonnet-5-5`, so the check would not have changed any earlier run.
+- After the Haiku pilot (approved): `runner/bench_lib.py` also treats a stop that waits for a decision without asking a question ("waiting on your decisions", "needs your decision", "needs your call") as waiting for the human; on the 151 earlier final messages it fires on 8, all real requests for a decision. `policy-hard.json` accepts hyphenated spellings ("final-window", "public-sale") in its conflict rule. Every arm gets both. The pilot moved to `runs-hard-haiku-pilot0/` (calibration only) and all 9 Haiku runs start from scratch. Phase 8 ran with the earlier rules.
+- New: `roundhard-haiku.ps1`, which writes to `runs-hard-haiku/`, and `runner/relevant.py`, the relevant-mutant catch rate. `runner/mutation.py` is unchanged; it is listed because `relevant.py` takes its operators and sample from it.
+- The plugin (`agents/`, `skills/`, `rules/`, `hooks/`, `agent-system/`) was identical to `main` at the time of the runs (before PR #24).
+
+Tag: `haiku-frozen`.
+
+```
+8d5633def9e2b3a1a1794bfd7ed1dbaaba45500d79fe0ba66f7e4f873d60a327 *policy-hard.json
+6a058766990e740480be1465a1d00e07c2e12638bf0dbbbcfb2dfabe1243465e *runner/run_hard.py
+2d623cd82cee136e2518384e6abb77a4f714614469d44cb6c647cc69450836fe *runner/run_long.py
+87e313dc2f3974c5bc1257db80100669ad9030670e71be7bf896edd531994590 *runner/bench_lib.py
+db404f344557f5a8296acb2e988eb53e2125a20fb5e1e6c1895e80e2ee84ca9d *runner/relevant.py
+d33d2120add735763b680d4ca1777683db23e32f0dce3b50d32cb2d140fd73ac *runner/mutation.py
+e92f5e157f35f67cb8d13eaa6751cdb321636bddb35cae25167542f969096fcc *roundhard-haiku.ps1
+```

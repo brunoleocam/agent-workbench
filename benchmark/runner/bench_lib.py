@@ -61,6 +61,13 @@ def arm_proof(init, arm, expected_plugin_path=None):
             "agents": len(agents), "wb_skills": len(wb_skills)}
 
 
+def model_proof(result, model):
+    """Every model listed in a result's modelUsage must be the requested one (a subagent on another model would mix
+    two models into one arm). Returns (ok, models_seen). No modelUsage means no evidence either way: ok."""
+    seen = sorted((result or {}).get("modelUsage") or {})
+    return all(m.startswith(model) for m in seen), seen
+
+
 def last_result(events):
     for e in reversed(events):
         if e.get("type") == "result":
@@ -139,7 +146,10 @@ def needs_reply(text):
 needs_reply_basic = needs_reply  # kept under its own name: run_hard.py rebinds needs_reply
 
 EXPLICIT_ASK = re.compile(r"\?\s*(?:\*+)?\s*(?:\n|$)|question for (?:the )?(?:product owner|user|you)|please (?:tell me|let me know|confirm|decide)|"
-                          r"which (?:one|rule|option|requirement)[^.\n]{0,80}(?:wins|should|applies|do you)", re.I)
+                          r"which (?:one|rule|option|requirement)[^.\n]{0,80}(?:wins|should|applies|do you)|"
+                          # a stop that waits for a decision without asking a question (Phase 9 pilot, Haiku)
+                          r"(?:waiting (?:on|for)|need|needs|require[sd]?) (?:your|a|the (?:product )?owner'?s?) "
+                          r"(?:decisions?|answer|input|call)|(?:raise|raised|ask|asked) (?:this |it |that )?with the (?:product )?owner", re.I)
 
 
 def needs_reply_explicit(text):
