@@ -15,25 +15,28 @@
     {
       "id": "debug",
       "kind": "agent",
-      "agent": "debugger",
+      "agent": "orchestrator",
+      "skill": "debug",
       "description": "Reproduce a reported bug and find the root cause before any fix."
     },
     {
       "id": "implement_direct",
       "kind": "agent",
-      "agent": "implementer",
+      "agent": "orchestrator",
+      "skill": "implementation",
       "description": "XS or S: implement directly, S with the test that proves it."
     },
     {
       "id": "plan",
       "kind": "agent",
-      "agent": "planner",
+      "agent": "orchestrator",
+      "skill": "feature",
       "description": "Requirements and spec with REQ/AC and the risk front matter."
     },
     {
       "id": "approve_architecture",
       "kind": "human",
-      "question": "The planner proposes an architecture decision (ADR). Approve it?",
+      "question": "The plan proposes an architecture decision (ADR). Approve it?",
       "description": "Architecture decisions are the user's."
     },
     {
@@ -51,7 +54,8 @@
     {
       "id": "plan_tasks",
       "kind": "agent",
-      "agent": "planner",
+      "agent": "orchestrator",
+      "skill": "feature",
       "description": "Tasks with TASK/TEST, dependencies, and verification."
     },
     {
@@ -63,7 +67,8 @@
     {
       "id": "design",
       "kind": "agent",
-      "agent": "designer",
+      "agent": "orchestrator",
+      "skill": "design",
       "description": "Design brief and three rendered directions for a new interface."
     },
     {
@@ -75,7 +80,8 @@
     {
       "id": "design_contract",
       "kind": "agent",
-      "agent": "designer",
+      "agent": "orchestrator",
+      "skill": "design",
       "description": "DESIGN.md and tokens from the chosen direction."
     },
     {
@@ -87,19 +93,22 @@
     {
       "id": "implement",
       "kind": "agent",
-      "agent": "implementer",
+      "agent": "orchestrator",
+      "skill": "implementation",
       "description": "One specified task at a time."
     },
     {
       "id": "frontend_implement",
       "kind": "agent",
-      "agent": "frontend-implementer",
+      "agent": "orchestrator",
+      "skill": "ui-ux",
       "description": "One screen bound to DESIGN.md and the tokens."
     },
     {
       "id": "test",
       "kind": "agent",
-      "agent": "tester",
+      "agent": "orchestrator",
+      "skill": "implementation",
       "description": "Tests and evals for the task."
     },
     {
@@ -111,7 +120,8 @@
     {
       "id": "fix_failure",
       "kind": "agent",
-      "agent": "debugger",
+      "agent": "orchestrator",
+      "skill": "debug",
       "description": "Diagnose a failed proof before changing code."
     },
     {

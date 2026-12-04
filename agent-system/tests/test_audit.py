@@ -179,7 +179,7 @@ def test_smallest_change_ladder_keeps_its_exclusions() -> None:
         text = (PLUGIN / relative).read_text(encoding="utf-8").lower()
         assert "smallest sufficient change" in text, relative
         assert "validation at trust boundaries" in text and "security" in text and "accessibility" in text, relative
-    assert "ladder" in (PLUGIN / "agents/implementer.md").read_text(encoding="utf-8")
+    assert "ladder" in (PLUGIN / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
 
 
 def test_security_report_with_rejected_candidates_still_parses() -> None:
@@ -288,6 +288,6 @@ def test_drift_fields_are_documented_and_planned() -> None:
     plan = (PLUGIN / "skills/implementation-plan/SKILL.md").read_text(encoding="utf-8")
     for needle in ("Baseline", "Out of scope", "Stop if", "check_drift.py"):
         assert needle in plan, needle
-    assert "check_drift.py" in (PLUGIN / "agents/implementer.md").read_text(encoding="utf-8")
+    assert "check_drift.py" in (PLUGIN / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
     assert "check_drift.py" in (SYSTEM / "docs/cli.md").read_text(encoding="utf-8")
     assert "check_drift.py" in (SYSTEM / "scripts/init_project.py").read_text(encoding="utf-8")

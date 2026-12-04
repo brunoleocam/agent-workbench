@@ -69,27 +69,27 @@ def skill(name: str) -> str:
 
 
 def test_design_discovery_contract() -> None:
-    text = skill("design-discovery")
+    text = read(REFS / "stage-1-discovery.md")
     for needle in ("at most 5 questions", "recommended answer", "at most 7 options", "2 to 3 references", "design/brief.md", "status: approved", "inferido"):
         assert needle in text, needle
-    template = read(PLUGIN / "skills" / "design-discovery" / "references" / "brief-template.md")
+    template = read(REFS / "brief-template.md")
     for needle in ("status: draft", "## Público", "## Tarefa principal", "## Tom de voz", "## Densidade", "## Idioma", "## Restrições", "## Referências", "Keep", "Change", "Do not copy", "fornecido", "observado", "inferido"):
         assert needle in template, needle
 
 
 def test_design_directions_contract() -> None:
-    text = skill("design-directions")
+    text = read(REFS / "stage-2-directions.md")
     for needle in ("design/directions/a.html", "b.html", "c.html", "index.html", "at least two", "layout", "display", "palette", "density", "Stop and wait", "DESIGN.md", "lint_design.py", "variety", "motion"):
         assert needle in text, needle
-    reference = read(PLUGIN / "skills" / "design-directions" / "references" / "directions.md")
+    reference = read(REFS / "directions.md")
     assert "24" in reference and "96" in reference and "8" in reference and "32" in reference
 
 
 def test_design_system_contract() -> None:
-    text = skill("design-system")
+    text = read(REFS / "stage-3-system.md")
     for needle in ("DESIGN.md", "design/tokens.css", "design/pages/", "4.5:1", "multiples of 4px", "at most 3", "confirmation", "status: approved", "design-md-format.md"):
         assert needle in text, needle
-    template = read(PLUGIN / "skills" / "design-system" / "references" / "tokens-template.css")
+    template = read(REFS / "tokens-template.css")
     assert ":root" in template and "--color-accent-ink" in template and "--space-1: 4px" in template
     hexes = {lint_design.norm_hex(item) for item in lint_design.ANY_HEX.findall(template)}
     assert not hexes & lint_design.AI_INDIGO
@@ -108,7 +108,7 @@ def test_design_review_contract() -> None:
 
 def test_design_orchestration_and_ui_ux() -> None:
     text = skill("design")
-    order = [text.index(name) for name in ("design-discovery", "design-directions", "design-system", "design-review")]
+    order = [text.index(name) for name in ("stage-1-discovery.md", "stage-2-directions.md", "stage-3-system.md", "design-review")]
     assert order == sorted(order), order
     assert "status: approved" in text
     ui = skill("ui-ux")
@@ -116,7 +116,7 @@ def test_design_orchestration_and_ui_ux() -> None:
         assert needle in ui, needle
     for relative in ("skills/help/SKILL.md", "README.md", "README.pt-BR.md"):
         doc = read(PLUGIN / relative)
-        for command in ("/design", "/design-discovery", "/design-directions", "/design-system", "/design-review"):
+        for command in ("/design", "/design-review", "/ui-ux"):
             assert command in doc, (relative, command)
 
 
@@ -133,19 +133,20 @@ def test_design_agents_contract() -> None:
     import json
 
     registry = [item["name"] for item in json.loads(read(SYSTEM / "agents.json"))["agents"]]
-    assert registry[-3:] == ["designer", "frontend-implementer", "design-reviewer"], registry
+    assert registry[-1] == "design-reviewer", registry
     tools = {item.strip() for item in frontmatter(PLUGIN / "agents" / "design-reviewer.md")["tools"].split(",")}
     assert not tools & {"Edit", "MultiEdit", "NotebookEdit"}, tools
-    assert "Does not write production code" in read(PLUGIN / "agents" / "designer.md")
-    implementer = read(PLUGIN / "agents" / "frontend-implementer.md")
-    for needle in ("DESIGN.md", "lint_design.py", "empty", "loading", "error", "success"):
-        assert needle in implementer, needle
+    design = skill("design")
+    assert "never at the project root and never app code" in design
+    ui = skill("ui-ux")
+    for needle in ("DESIGN.md", "lint_design.py", "empty", "loading", "error", "success", "Do not change `DESIGN.md`"):
+        assert needle in ui, needle
     reviewer = read(PLUGIN / "agents" / "design-reviewer.md")
     assert "Does not fix" in reviewer and "P0" in reviewer
     orchestrator = read(PLUGIN / "agents" / "orchestrator.md")
     contracts = read(SYSTEM / "docs" / "contracts.md")
-    for name in ("designer", "frontend-implementer", "design-reviewer"):
-        assert name in orchestrator and f"### {name}" in contracts, name
+    assert "design-reviewer" in orchestrator and "### design-reviewer" in contracts
+    assert "`design` skill" in orchestrator and "`ui-ux`" in orchestrator
 
 
 SAMPLE = SYSTEM / "tests" / "samples" / "design-sample"

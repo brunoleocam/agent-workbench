@@ -10,7 +10,7 @@ Each direction states its three dial values. The user tunes the chosen direction
 | motion | Only state feedback (press, focus) under 120ms | Section and state transitions under 240ms | One choreographed moment (a count, a reveal, a sheet with a spring); everything else still calm |
 | density | Spacious: spacing scale 24px to 96px, few items per screen | Balanced: 16px to 64px | Dense: 8px to 32px, tables, many rows visible |
 
-Every motion level has a reduced-motion fallback. High motion with drag or springs follows the `apple-design` skill.
+Every motion level has a reduced-motion fallback. High motion with drag or springs follows the `apple-design` motion reference of `ui-ux`.
 
 ## Macrostructures to vary
 

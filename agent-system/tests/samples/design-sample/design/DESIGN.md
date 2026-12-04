@@ -78,7 +78,7 @@ Linha do tempo à esquerda e painel de encaixe fixo à direita. O olho cai prime
 
 - `--duration-feedback: 120ms`, `--ease-standard: ease-out`. Só cor de borda e de fundo se movem.
 - Com `prefers-reduced-motion: reduce`, a duração vai a 0.
-- Não há gesto de arrastar nem mola nesta versão. Se um dia a agenda permitir arrastar consultas, siga a skill `apple-design`.
+- Não há gesto de arrastar nem mola nesta versão. Se um dia a agenda permitir arrastar consultas, siga a referência de movimento `apple-design` da skill `ui-ux`.
 
 ## 8. Voz e microcopy
 

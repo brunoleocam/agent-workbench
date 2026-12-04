@@ -1,6 +1,6 @@
 """Structural validation of a traceable specification (REQ, AC, ADR links, approval).
 
-Checks structure only. Whether a business rule makes sense stays with the planner, the reviewer, and the user.
+Checks structure only. Whether a business rule makes sense stays with the spec's author, the reviewer, and the user.
 """
 
 from __future__ import annotations

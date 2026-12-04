@@ -11,7 +11,7 @@ Intent → Requirement → Specification → Decision → Task → Implementatio
 | Layer | Where | Responsibility |
 | --- | --- | --- |
 | Rules | `rules/` | Permanent principles and limits. `00`, `01`, and `economia-de-tokens` always; `02`–`08` per phase. In Claude Code, `00`–`08` arrive through the project `CLAUDE.md` |
-| Skills | `skills/` | Procedures (`/feature`, `/code-review`, `/security-review`...) |
+| Skills | `skills/` | Procedures (`/feature`, `/implementation`, `/security-review`...) |
 | Agents | `agents/` | Roles with an input and output contract ([`docs/contracts.md`](docs/contracts.md)) |
 | Workflows | adaptive table in `agents/orchestrator.md` | Sequence by class, complexity, and risk |
 | Scripts | `agent-system/scripts/` | Deterministic validation and operations ([`docs/cli.md`](docs/cli.md)) |
@@ -28,9 +28,9 @@ request → class + complexity + security risk
         → spec (REQ/AC, EARS) → validate_spec --require-approval      M+
         → ADR                                                          only for an architecture decision
         → tasks (TASK/TEST) → validate_tasks                           M+
-        → implementer, one task at a time
+        → implementation, one task at a time (main session)
         → security-reviewer                                            HIGH/CRITICAL risk
-        → tester → check_proofs (real exit code + fingerprint)         M+
+        → check_proofs (real exit code + fingerprint)                  M+
         → reviewer with Verification Audit                             M+
         → validate_verification (completion gate)                      M+
         → checkpoint + state
@@ -44,23 +44,23 @@ The same flow is declared as data in [`workflow.json`](workflow.json): agent, sc
 ```mermaid
 flowchart TD
     classify["classify<br/>orchestrator"]
-    debug["debug<br/>debugger"]
-    implement_direct["implement_direct<br/>implementer"]
-    plan["plan<br/>planner"]
+    debug["debug<br/>orchestrator / debug"]
+    implement_direct["implement_direct<br/>orchestrator / implementation"]
+    plan["plan<br/>orchestrator / feature"]
     approve_architecture{{"approve_architecture<br/>human decision"}}
     spec_check[["spec_check<br/>validate_spec.py"]]
     approve_spec{{"approve_spec<br/>human decision"}}
-    plan_tasks["plan_tasks<br/>planner"]
+    plan_tasks["plan_tasks<br/>orchestrator / feature"]
     tasks_check[["tasks_check<br/>validate_tasks.py"]]
-    design["design<br/>designer"]
+    design["design<br/>orchestrator / design"]
     choose_direction{{"choose_direction<br/>human decision"}}
-    design_contract["design_contract<br/>designer"]
+    design_contract["design_contract<br/>orchestrator / design"]
     approve_design{{"approve_design<br/>human decision"}}
-    implement["implement<br/>implementer"]
-    frontend_implement["frontend_implement<br/>frontend-implementer"]
-    test["test<br/>tester"]
+    implement["implement<br/>orchestrator / implementation"]
+    frontend_implement["frontend_implement<br/>orchestrator / ui-ux"]
+    test["test<br/>orchestrator / implementation"]
     proofs[["proofs<br/>check_proofs.py"]]
-    fix_failure["fix_failure<br/>debugger"]
+    fix_failure["fix_failure<br/>orchestrator / debug"]
     review["review<br/>reviewer"]
     security_review["security_review<br/>security-reviewer"]
     design_review["design_review<br/>design-reviewer"]
@@ -130,7 +130,7 @@ flowchart TD
 
 IDs `REQ`, `AC`, `ADR`, `TASK`, `TEST`, `PROOF`, `FIND`, and `SEC`, each as a heading that starts with the ID, linked by `- Requirements:`, `- Acceptance:`, `- Verification:` lines. One slug per feature, the same file name in each `layout.json` folder. Format: [`docs/artifacts.md`](docs/artifacts.md).
 
-EARS is recommended for behavioral requirements; a technical requirement can be structured natural language. The scripts check structure. Whether the business rule makes sense remains with the planner, the reviewer, and the user.
+EARS is recommended for behavioral requirements; a technical requirement can be structured natural language. The scripts check structure. Whether the business rule makes sense remains with the spec's author, the reviewer, and the user.
 
 ## Deterministic validation
 
@@ -196,21 +196,18 @@ Deferred in this version, for lack of a concrete consumer: aggregate timeline me
 
 The main chat is the orchestrator, because of rule `00`. Cursor does not replace the main agent with a subagent. That is why the rule says not to invoke another `orchestrator`. In Claude Code this is a convention carried by the `CLAUDE.md` block, not something enforced by the host.
 
-- `planner` — requirements (EARS), spec, ADR, tasks. No code.
-- `implementer` — an already specified task.
-- `tester` — tests, evals, and proofs with a real exit code.
+The orchestrator plans, implements, tests, and debugs itself with the skills (`feature`, `implementation`, `debug`, `design`, `ui-ux`); in `workflow.json` those nodes have `agent: orchestrator` and name the `skill`. Subagents exist only where independence matters, for review:
+
+- `orchestrator` — the main session's role, for `claude --agent agent-workbench:orchestrator` and Cursor. Never a subagent.
 - `reviewer` — independent review with a Verification Audit. Does not fix on its own. Absorbs the verifier role (ADR-0003). Declares `tools` without `Edit`.
 - `security-reviewer` — security findings with stack references. Does not fix. Declares `tools` without `Edit`.
-- `debugger` — reproduces and finds the cause before the patch.
-- `designer` — visual identity of a new interface with the user: brief, three rendered directions, `DESIGN.md` and tokens. No production code.
-- `frontend-implementer` — one screen bound to `DESIGN.md` and the tokens, with every state and `lint_design.py` clean.
 - `design-reviewer` — independent design review against `DESIGN.md`, the brief, and the lint. Does not fix. Declares `tools` without `Edit`.
 
 The `agent-system/agents.json` registry lists only this system's agents and is checked against `agents/*.md` by the tests. Cursor's built-in agents are not in it (the built-in `security-review` is a different agent).
 
 ## Commands
 
-Skills with `disable-model-invocation: true` are explicit commands: `/init-agent-system`, `/create-agent <name>`, `/agent-status`, `/timeline`, `/help`, `/security-review`. The others (`/feature`, `/code-review`, `/lessons`...) can also be invoked by name. Full guide: `/help`.
+Skills with `disable-model-invocation: true` are explicit commands: `/init-agent-system`, `/create-agent <name>`, `/create-skill`, `/agent-status`, `/timeline`, `/help`, `/security-review`, `/git-worktree`, `/update-docs`, `/context-summary`. The others (`/feature`, `/implementation`, `/lessons`...) can also be invoked by name. Full guide: `/help`.
 
 ## State
 

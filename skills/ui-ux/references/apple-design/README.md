@@ -1,13 +1,8 @@
----
-name: apple-design
-description: Builds or reviews fluid, Apple-style web motion: drag, swipe, sheets, carousels, springs, momentum, interruptible transitions, and reduced-motion fallbacks. Use for gesture-driven UI or spring animation (animação fluida, gesto, arrastar, swipe).
----
-
 # Apple design: interactive motion on the web
 
 Based on Apple's WWDC design talks, mainly *Designing Fluid Interfaces* (2018), translated to the web: CSS, Pointer Events, `requestAnimationFrame`, and spring libraries such as Motion.
 
-It complements `ui-ux`: that one builds the screen and its states; this one defines how the interface moves and responds to touch.
+Motion reference of the `ui-ux` skill: `ui-ux` builds the screen and its states; this file defines how the interface moves and responds to touch. Read it for drag, swipe, sheets, carousels, springs, momentum, interruptible transitions, and reduced-motion fallbacks.
 
 Core principle: an interface feels alive when movement starts from the value currently on screen, inherits the user's velocity, projects momentum forward, and can be grabbed and reversed at any instant. Springs solve this because they are interruptible and accept an initial velocity.
 

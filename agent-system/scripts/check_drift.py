@@ -1,10 +1,10 @@
 """Detect plan drift: files a pending task will touch that changed after the plan was written.
 
 `--stamp` records a `- Baseline:` line (short content digests of the task's `Files:`) on tasks that are still
-todo or blocked. The default run compares those digests with the working tree before an implementer starts.
+todo or blocked. The default run compares those digests with the working tree before implementation starts.
 
 A change is *expected* when another task of the same plan that is done or in progress lists the same file.
-Any other change is unaccounted drift: the plan was written against different code. The implementer stops and
+Any other change is unaccounted drift: the plan was written against different code. Implementation stops and
 reports it instead of improvising. Digests ignore line-ending differences. Idea adapted from shadcn/improve
 (MIT), which stamps a git commit into each plan; here the stamp is per file and survives a rebase or a squash.
 """

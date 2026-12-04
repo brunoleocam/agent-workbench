@@ -5,7 +5,7 @@ description: Applies stack-specific secure coding guidance, loading only the ref
 
 # Secure coding during implementation
 
-Use it during implementation and maintenance. It does not replace `/code-review` (requirement → code) or `/security-review` (audit with a report). This skill guides the code while it is being written.
+Use it during implementation and maintenance. It does not replace the `reviewer` subagent (requirement → code) or `/security-review` (audit with a report). This skill guides the code while it is being written.
 
 ## Procedure
 
@@ -14,7 +14,7 @@ Use it during implementation and maintenance. It does not replace `/code-review`
    - Otherwise, read only the manifests: `composer.json`, `package.json`, `pyproject.toml` or `requirements*.txt`, `*.csproj`, `pom.xml` or `build.gradle*`.
 2. Load only the reference for the stack in use, from the table below. Two at most when the change crosses layers (e.g. Express API and React front end). Never load all of them.
 3. Apply the recommendations to the code being changed. Do not rewrite code outside the task's scope.
-4. When you notice a relevant vulnerability, flag it with file and line, even out of scope. Fixing out of scope becomes `/change-request` or `/bug-fix`.
+4. When you notice a relevant vulnerability, flag it with file and line, even out of scope. Fixing out of scope goes through the change-request section of `feature` or `/bug-fix`.
 5. Distinguish:
    - effective vulnerability: there is controllable input and a path to impact;
    - hardening: a recommended defense is missing, with no demonstrated exploitation path.

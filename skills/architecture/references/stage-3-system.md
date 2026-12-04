@@ -1,15 +1,10 @@
----
-name: architecture-system
-description: Writes ARCHITECTURE.md from the chosen option, with ten fixed sections, scaling stages with measurable triggers, and ADRs; also moves to the next stage when a trigger is reached. Use after architecture-options or to record an architecture decision (contrato de arquitetura, ADR).
----
-
 # Architecture system
 
-Third step of `architecture`. Reads `architecture/brief.md` and the choice in `architecture/options.md`, and writes `docs/architecture/ARCHITECTURE.md` (never at the project root) plus ADRs in the ADR folder (`adr_dir`, default `docs/architecture/ADR/`). From then on the planner, the implementers, and the architecture reviewer follow the contract.
+Third step of `architecture`. Reads `architecture/brief.md` and the choice in `architecture/options.md`, and writes `docs/architecture/ARCHITECTURE.md` (never at the project root) plus ADRs in the ADR folder (`adr_dir`, default `docs/architecture/ADR/`). From then on specs, implementation, and the review stage follow the contract.
 
 ## 0. Precondition
 
-`architecture/options.md` must have `status: approved` and a non-empty `choice`. Without a recorded choice, stop and say to finish [architecture-options](../architecture-options/SKILL.md). Never pick an option on the user's behalf.
+`architecture/options.md` must have `status: approved` and a non-empty `choice`. Without a recorded choice, stop and say to finish [stage 2 (options)](stage-2-options.md). Never pick an option on the user's behalf.
 
 ## 1. Existing ARCHITECTURE.md
 
@@ -17,7 +12,7 @@ If `docs/architecture/ARCHITECTURE.md` already exists, read it first. An `ARCHIT
 
 ## 2. Write the contract
 
-Write `docs/architecture/ARCHITECTURE.md` from [references/architecture-template.md](references/architecture-template.md), following [../architecture/references/architecture-md-format.md](../architecture/references/architecture-md-format.md):
+Write `docs/architecture/ARCHITECTURE.md` from [references/architecture-template.md](architecture-template.md), following [../architecture/references/architecture-md-format.md](architecture-md-format.md):
 
 - Front matter `status: draft`, `option` (the `choice` of `architecture/options.md`, uppercase), and `stage: 0`.
 - The ten sections, with these headings, in this order, nothing renamed.
@@ -29,15 +24,15 @@ Write `docs/architecture/ARCHITECTURE.md` from [references/architecture-template
 
 - Stage 0 is the chosen option, marked `(atual)` in its title.
 - At least two later stages, each with `- Gatilho:`, `- Mudança:`, `- Custo:`, and `- Pré-requisito:`.
-- A trigger compares a metric with a threshold: an operator (`>`, `<`, `acima de`, `mais de`, ...), a number, a unit, and where it is measured, as in "Gatilho: p95 de leitura > 300 ms por 7 dias (fonte: APM)". "latência de 300 ms" has no operator and is refused; a duration alone ("por 7 dias") is not a threshold. The full rule is in [../architecture/references/architecture-md-format.md](../architecture/references/architecture-md-format.md).
+- A trigger compares a metric with a threshold: an operator (`>`, `<`, `acima de`, `mais de`, ...), a number, a unit, and where it is measured, as in "Gatilho: p95 de leitura > 300 ms por 7 dias (fonte: APM)". "latência de 300 ms" has no operator and is refused; a duration alone ("por 7 dias") is not a threshold. The full rule is in [../architecture/references/architecture-md-format.md](architecture-md-format.md).
 - A vague trigger ("quando crescer", "quando ficar lento", "se precisar") is never recorded. Rewrite it with a metric and a value taken from the brief, or ask the user which value to use.
-- Components that the option left out because today's load does not need them (see [../architecture/references/scaling-stages.md](../architecture/references/scaling-stages.md)) go here, each behind its trigger.
+- Components that the option left out because today's load does not need them (see [../architecture/references/scaling-stages.md](scaling-stages.md)) go here, each behind its trigger.
 
 ## 4. ADRs
 
 For every choice between real alternatives in sections 3 to 8 (for example PostgreSQL or MongoDB, Redis or in-process cache, queue or direct call, VPS or PaaS, RBAC or ABAC, shared tables or schema per tenant):
 
-1. Create an ADR in the project's ADR folder: `adr_dir` in `.agent-system/layout.json` when it exists, otherwise `docs/architecture/ADR/`. Use the next free number and the format of the existing ADRs: `# ADR-NNNN: <title>`, `Status:`, `Date:`, `## Context`, `## Decision`, `## Alternatives`, `## Consequences`. Name the problem, the rationale, and the risks inside Context, Decision, and Consequences, as the `planner` does.
+1. Create an ADR in the project's ADR folder: `adr_dir` in `.agent-system/layout.json` when it exists, otherwise `docs/architecture/ADR/`. Use the next free number and the format of the existing ADRs: `# ADR-NNNN: <title>`, `Status:`, `Date:`, `## Context`, `## Decision`, `## Alternatives`, `## Consequences`. Name the problem, the rationale, and the risks inside Context, Decision, and Consequences, as in `../../feature/references/planning.md`.
 2. Cite it in the section as `ADR-NNNN`.
 
 Choices with no real alternative for this project do not need an ADR. Never edit an accepted ADR: when a decision changes, write a new ADR that supersedes the old one, and set the old one to `Status: superseded by ADR-NNNN`.
@@ -58,12 +53,12 @@ When the user says a trigger was reached, or asks to move to the next stage:
 
 ## References
 
-- Format and minimum content: [../architecture/references/architecture-md-format.md](../architecture/references/architecture-md-format.md).
-- Patterns, data stores, caching, messaging, deploy, observability, permissions: [../architecture/references/](../architecture/references/).
-- Worked contracts: [../architecture/references/examples/](../architecture/references/examples/).
+- Format and minimum content: [../architecture/references/architecture-md-format.md](architecture-md-format.md).
+- Patterns, data stores, caching, messaging, deploy, observability, permissions: [../architecture/references/](./).
+- Worked contracts: [../architecture/references/examples/](examples/).
 
 ## Done when
 
-`ARCHITECTURE.md` exists with `status: approved`, the ten sections in order, at least two later stages with measurable triggers, and every cited ADR present in the ADR folder. Next step: [architecture-review](../architecture-review/SKILL.md), once code or infrastructure exists.
+`ARCHITECTURE.md` exists with `status: approved`, the ten sections in order, at least two later stages with measurable triggers, and every cited ADR present in the ADR folder. Next step: [stage 4 (review)](stage-4-review.md), once code or infrastructure exists.
 
 Do not write production code or infrastructure files in this step.

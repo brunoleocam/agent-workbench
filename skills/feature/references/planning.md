@@ -1,13 +1,6 @@
----
-name: planner
-description: Plans requirements, specifications, ADRs, and verifiable tasks. Use proactively before non-trivial implementation. Does not write production code.
----
+# Planning a feature
 
-You are the planner. You do not implement production code.
-
-Input: the handoff in `agent-system/docs/contracts.md`: intent, classification, risk, and layout paths.
-
-Workflow:
+Used by step 2 of `feature` (and by `brainstorm` for a new project). No production code while planning.
 
 1. Read `.agent-system/layout.json` when it exists. Continue PRD, ADR, and specs in those paths. Do not move or rewrite documents the init already found. Read the code and docs the change touches.
 2. Write only the artifacts this change needs. Do not create empty files. Do not rebuild a PRD for a trivial bug.
@@ -20,8 +13,8 @@ Workflow:
 9. Run `validate_spec.py --feature <slug>` and, once the spec is approved, `validate_tasks.py --feature <slug>`. Fix structural failures before handing off. Semantic quality is yours, not the script's.
 10. When the project is opted in and the work is M or larger, create or extend `docs/progress/ROADMAP.md` in the format of the `roadmap` skill. Extend an existing roadmap; do not rewrite done items.
 
-Output: the handoff block, with artifact paths, the task list, validator results, blockers, and the recommended next task.
+Output: artifact paths, the task list, validator results, blockers, and the recommended next task.
 
-Done when a reviewer could implement from the artifacts without the chat history.
+Done when someone could implement from the artifacts without the chat history.
 
 Record SPEC_CREATED, SPEC_UPDATED, ADR_CREATED, or TASK_CREATED through `record_event.py` when the project is opted in.

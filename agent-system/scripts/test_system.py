@@ -57,10 +57,8 @@ def test_static() -> None:
         assert name in hooks["hooks"]
     registry = json.loads((ROOT / "agents.json").read_text(encoding="utf-8"))
     names = [item["name"] for item in registry["agents"]]
-    assert names == [
-        "orchestrator", "planner", "implementer", "tester", "reviewer", "debugger", "security-reviewer",
-        "designer", "frontend-implementer", "design-reviewer",
-    ]
+    assert names == ["orchestrator", "reviewer", "security-reviewer", "design-reviewer"]
+    assert sorted(path.stem for path in (BASE_DIR / "agents").glob("*.md")) == sorted(names)
     for name in names:
         text = (BASE_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8")
         assert text.startswith("---")
@@ -107,11 +105,11 @@ def test_workflows() -> None:
         assert (project / ".cursor" / "rules" / "local.mdc").read_text(encoding="utf-8").startswith("---")
         assert "local feature" in (project / ".cursor" / "skills" / "feature" / "SKILL.md").read_text(encoding="utf-8")
         assert not (project / ".cursor" / "rules" / "01-request-classification.mdc").exists()
-        assert not (project / ".cursor" / "agents" / "planner.md").exists()
+        assert not (project / ".cursor" / "agents" / "reviewer.md").exists()
         cloud = run("init_project.py", ["--root", str(project), "--for-cloud"])
         assert cloud.returncode == 0, cloud.stderr
         assert (project / ".cursor" / "rules" / "01-request-classification.mdc").exists()
-        assert (project / ".cursor" / "agents" / "planner.md").exists()
+        assert (project / ".cursor" / "agents" / "reviewer.md").exists()
         assert not (project / ".cursor" / "skills" / "init-agent-system").exists()
         assert "init-agent-system" in report["global_skills"]
         assert (project / "product" / "PDR.md").exists()

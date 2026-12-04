@@ -1,9 +1,3 @@
----
-name: architecture-review
-description: Reviews code and infrastructure against ARCHITECTURE.md and its ADRs with a fixed checklist and the infrastructure lint, and reports findings without fixing them. Use after a change to infrastructure files or a new database, cache, queue, or service (revisão de arquitetura, revisar Dockerfile).
-disable-model-invocation: true
----
-
 # Architecture review
 
 Last step of `architecture`, and the check run after a change that touches infrastructure or adds a component. It compares what exists with what the contract says. It reports; it does not fix.
@@ -23,11 +17,11 @@ Every P0 is a blocking finding. P1 and P2 are reported with their severity. If n
 
 ## 2. Walk the checklist
 
-Answer every item in [references/review-checklist.md](references/review-checklist.md) against the files in scope. For each problem, record:
+Answer every item in [references/review-checklist.md](review-checklist.md) against the files in scope. For each problem, record:
 
 - **Severity**: `blocker` (contract violated, data at risk, or a lint P0), `major` (contract incomplete or likely to break at the next stage), `minor` (inconsistency without immediate risk).
 - **Evidence**: file and line, or the exact snippet, and the section of `ARCHITECTURE.md` or the ADR it contradicts.
-- **Suggestion**: the smallest change that resolves it, or "update the contract through `change-request`" when the code is right and the contract is outdated.
+- **Suggestion**: the smallest change that resolves it, or "update the contract through the change-request section of `feature`" when the code is right and the contract is outdated.
 
 Do not mark a finding without evidence. Do not edit files.
 

@@ -66,7 +66,7 @@ Lista de itens da semana com foto real do produtor, agrupada por sítio. A cesta
 ## 7. Movimento e interação
 
 - `--duration-feedback: 120ms`, `--duration-sheet: 280ms`.
-- A folha da cesta segue o dedo e solta com mola: siga a skill `apple-design` (interrupção, velocidade herdada, mola em vez de duração fixa).
+- A folha da cesta segue o dedo e solta com mola: siga a referência de movimento `apple-design` da skill `ui-ux` (interrupção, velocidade herdada, mola em vez de duração fixa).
 - Ao adicionar um item, o contador da cesta sobe 2px e volta. É a única animação de destaque.
 - Com reduced-motion, a folha abre sem mola e o contador não se move.
 

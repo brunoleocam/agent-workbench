@@ -1,6 +1,7 @@
 ---
 name: git-worktree
 description: Creates or reuses a git worktree so implementation happens off the current checkout and can be pushed to GitHub later. Use when the user asks for a worktree, an isolated branch, or a second working copy (worktree, worktree do GitHub, branch isolada).
+disable-model-invocation: true
 ---
 
 # Git worktree

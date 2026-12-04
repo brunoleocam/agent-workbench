@@ -1,5 +1,5 @@
 <div align="right">
-  <img src="https://img.shields.io/badge/version-0.7.0-green?style=flat-square" alt="Versão 0.7.0" />
+  <img src="https://img.shields.io/badge/version-0.8.0-green?style=flat-square" alt="Versão 0.8.0" />
   <a href="README.md">
     <img src="https://img.shields.io/badge/README-EN-blue?style=flat-square" alt="English 🇺🇸" />
   </a>
@@ -85,7 +85,7 @@ Em tarefas médias ou maiores, validadores determinísticos verificam especifica
 |---|---|
 | Rules | Princípios de engenharia persistentes, limites de segurança e economia de tokens |
 | Skills | Fluxos reutilizáveis para features, planejamento, implementação, depuração, revisões e mais |
-| Agents | Papéis especializados para planejar, implementar, testar, revisar e depurar |
+| Agents | A sessão principal como orchestrator, mais três revisores independentes (código, segurança, design) |
 | Hooks | Contexto da sessão, estado do projeto e timeline de desenvolvimento |
 | Scripts | Validação determinística, execução de testes, coleta de evidências e avaliação |
 | References | Guias de código seguro sob demanda para as stacks suportadas |
@@ -181,7 +181,7 @@ Abra uma sessão nova (ou rode `/reload-plugins`). Para conferir o que foi carre
 claude plugin details agent-workbench
 ```
 
-No Claude Code, todo comando tem o prefixo do plugin: `/agent-workbench:feature` em vez de `/feature`, e os subagents aparecem como `agent-workbench:planner`, `agent-workbench:implementer` e assim por diante.
+No Claude Code, todo comando tem o prefixo do plugin: `/agent-workbench:feature` em vez de `/feature`, e os subagents aparecem como `agent-workbench:reviewer`, `agent-workbench:security-reviewer` e `agent-workbench:design-reviewer`.
 
 Para trabalhar no próprio plugin, carregue o seu clone só por uma sessão, sem instalar:
 
@@ -253,6 +253,8 @@ Em projetos preparados com `--for-cloud`, as cópias de rules e subagents nunca 
 - Estado: o projeto guarda o estado em `.agent-system/` e `.agent-system/timeline/` nos dois editores, então um projeto inicializado num editor continua no outro.
 - `--for-cloud` e `/roadmap visual` (Canvas) são exclusivos do Cursor.
 
+Novo na 0.8.0: menos skills e agentes, depois que o benchmark e o uso real mostraram que a maioria nunca era escolhida. As 42 skills viraram 24 (14 que o agente pode escolher, 10 só sob demanda), então todas as descrições voltam a caber na lista de skills do agente; as etapas de design e de arquitetura viraram referências de `/design` e `/architecture`; `tdd`, `test-hygiene`, `staged-task` e `refactoring` foram fundidas em `/implementation`; `root-cause` em `/bug-fix`; `investigation` em `/debug`; `change-request` em `/feature`; `new-project` em `/brainstorm`; `ui-ux-experiment` e `apple-design` em `/ui-ux`; `code-review` no subagent `reviewer`. Os 10 agentes viraram 4: a sessão principal planeja, implementa, testa e depura, e os subagents `reviewer`, `security-reviewer` e `design-reviewer` fazem as revisões independentes; o `orchestrator` continua para `claude --agent` e o Cursor. Nenhum conteúdo foi descartado. Rode `/init-agent-system` de novo em cada projeto; com `--for-cloud`, apague antes as cópias antigas dos subagents.
+
 Novo na 0.7.0: o gate passa a ser imposto (piso de classificação, o loop de objetivo do hook `Stop` no Claude Code, o check de pull request e a prova de mutação opcional; veja Verificação e evidências). No Claude Code a sessão principal é o único orquestrador. `feature-development` foi unida a `/feature` e `lean-investigation` a `/debug`; as rules de MCP exclusivas do Cursor foram removidas. Rode `/init-agent-system` de novo em cada projeto para receber os scripts novos.
 
 Novo na 0.6.1: nada que o fluxo produz fica na raiz do repositório. O contrato de arquitetura é `docs/architecture/ARCHITECTURE.md` e o de design é `design/DESIGN.md`. Um contrato que uma versão anterior deixou na raiz continua sendo lido (o `validate_architecture.py` avisa) até você movê-lo.
@@ -261,9 +263,9 @@ Novo na 0.6.0: o estado do projeto saiu de `.cursor/agent-system/` e `.cursor/ti
 
 Novo na 0.5.0: o workflow virou um grafo declarado (`workflow.json`) com um roteador (`next_step.py`) que para nas suas decisões e escala para você depois de 3 gates reprovados; os vereditos dos validadores deixam um rastro de decisão (`timeline_view.py --feature`); o `metrics.py` mostra tempo, tokens e revisões por agente e por feature; lições podem ser promovidas para um repositório global compartilhado pelos seus projetos; e chegaram o pipeline de design de UI/UX (`/design`, três agentes de design e o lint anti-slop) e a checagem de deriva do plano (`check_drift.py`). Rode `/init-agent-system` de novo em cada projeto para receber os scripts novos, o `workflow.json` e a chave `revisions` no estado.
 
-Desde a 0.4.0, os subagents `implementer`, `tester` e `debugger` usam `model: inherit` nos dois editores (antes usavam um modelo exclusivo do Cursor). Para fixar um modelo no Cursor, altere o `model:` no arquivo do agente.
+Desde a 0.4.0, subagents sem a linha `model:` herdam o modelo da sessão nos dois editores. Para fixar um modelo no Cursor, acrescente `model:` ao arquivo do agente.
 
-Comandos renomeados na 0.3.0 (e unidos na 0.7.0): `investigacao-enxuta` (depois lean-investigation) hoje é parte de `/debug`, `resumo-de-contexto` agora é `/context-summary` e `tarefa-em-etapas` agora é `/staged-task`.
+Comandos renomeados na 0.3.0 (e unidos na 0.7.0): `investigacao-enxuta` (depois lean-investigation) hoje é parte de `/debug`, `resumo-de-contexto` agora é `/context-summary` e `tarefa-em-etapas` (depois staged-task) hoje é parte de `/implementation`.
 
 ## Como usar o Agent Workbench
 
@@ -272,7 +274,7 @@ Comandos renomeados na 0.3.0 (e unidos na 0.7.0): `investigacao-enxuta` (depois 
 - Digite `/` no chat e escolha o comando (no Claude Code, os comandos começam com `/agent-workbench:`). Você pode escrever o contexto depois dele, por exemplo `/feature adicionar exportação CSV no relatório de vendas`.
 - Cada comando cuida de uma fase. A próxima fase não começa sozinha, a menos que o próprio comando diga qual vem depois.
 - Mudança trivial não precisa de comando. Basta pedir; o agente classifica o pedido (classe, complexidade de XS a XL e risco de segurança) e ajusta o processo a ele.
-- Rules e subagents são aplicados automaticamente. Você não chama subagent direto: em tarefas médias ou maiores, o agente principal delega a `planner`, `implementer`, `tester`, `reviewer`, `security-reviewer` e `debugger`, e, em interfaces novas, a `designer`, `frontend-implementer` e `design-reviewer`.
+- Rules e subagents são aplicados automaticamente. O agente principal planeja, implementa, testa e depura ele mesmo com as skills, e em tarefas médias ou maiores delega as revisões independentes a `reviewer`, `security-reviewer` (quando o risco pede) e `design-reviewer` (em interfaces).
 - Em trabalhos maiores, abra um chat novo para cada fase. Em projetos inicializados, o estado atual fica em `docs/progress/CURRENT.md` e `docs/progress/ROADMAP.md`, então o chat novo continua de onde o anterior parou.
 
 ### Fluxos recomendados
@@ -280,158 +282,100 @@ Comandos renomeados na 0.3.0 (e unidos na 0.7.0): `investigacao-enxuta` (depois 
 Feature nova, da ideia ao merge:
 
 ```text
-# Amadurece a ideia com perguntas e alternativas até você aprovar um design
 /brainstorm
-# Transforma o design aprovado em plano com caminhos reais e comandos de verificação
 /implementation-plan
-# (Opcional) Cria uma cópia isolada do repositório para trabalhar sem mexer na principal
 /git-worktree
-# Implementa cada passo com teste primeiro: vermelho, código mínimo, refactor
-/tdd
-# Confere se os testes provam comportamento e falham pelo motivo certo
-/test-hygiene
-# Revisão independente contra requisitos, spec, critérios de aceite e testes
-/code-review
-# Alinha spec, ADR e progresso ao que mudou
+/implementation
 /update-docs
-# Com testes verdes, uma única aprovação sua para commit, push, PR e merge
 /commit-push
 ```
 
-Feature em sistema existente, num fluxo guiado único:
+A revisão independente entre `/implementation` e `/update-docs` é feita pelo subagent `reviewer`; peça pelo nome, ou deixe o agente principal chamá-lo em trabalho médio ou maior.
+
+Feature num sistema existente, num fluxo guiado único:
 
 ```text
-# Impacto, spec, tarefas, implementação, testes e review em sequência
 /feature
 ```
 
-Repositório novo:
-
-```text
-# Cria PRD, arquitetura, spec, tarefas e progresso do projeto
-/new-project
-```
+Repositório novo: `/brainstorm`, que termina com a estrutura do projeto depois que você aprova o desenho.
 
 Bug:
 
 ```text
-# Acha a causa lendo o mínimo de código e log, uma hipótese por vez
 /debug
-# (Opcional) Registra sintoma, mecanismo, evidência e o teste que faltou
-/root-cause
-# Correção mínima com teste de regressão, depois da causa confirmada
 /bug-fix
 ```
 
-Bug difícil ou intermitente:
+Interface nova (ainda sem `DESIGN.md`):
 
 ```text
-# Reproduz a falha e prova a causa com evidência, sem chutar patch
-/debug
-# Registra sintoma, mecanismo, evidência e o teste que faltou
-/root-cause
-# Escreve o teste que falha pelo bug e só então corrige
-/tdd
-```
-
-Interface nova (sem `DESIGN.md` ainda):
-
-```text
-# Entrevista curta, 3 direções visuais em HTML, você escolhe, DESIGN.md e revisão
 /design
-# Constrói cada tela seguindo o DESIGN.md, com estados de vazio, erro, loading e sucesso
-/ui-ux
-# (Opcional) Adiciona motion interativo estilo Apple: drag, swipe, sheets e springs
-/apple-design
-```
-
-`/design` roda `/design-discovery`, `/design-directions`, `/design-system` e `/design-review` nessa ordem e para sempre que você precisa responder ou escolher. Cada uma também roda sozinha.
-
-Variante de uma tela dentro de um design que já existe:
-
-```text
-# Gera 2 ou 3 opções de interface para você comparar e escolher
-/ui-ux-experiment
-# Constrói a opção escolhida
 /ui-ux
 ```
 
-Pedido grande sem spec formal:
+O `/design` roda as etapas (entrevista, três direções, `DESIGN.md`, revisão) em ordem e para onde você precisa responder ou escolher. Diga o nome de uma etapa para rodar só ela. O `/ui-ux` compara 2 ou 3 variantes de uma tela dentro de um design existente quando você ainda não escolheu, e tem uma referência de movimento para arrastar, swipe, sheets e molas.
 
-```text
-# Divide o pedido em 3 a 7 etapas verificáveis e executa uma por vez
-/staged-task
-```
+Pedido grande sem spec formal: `/implementation`, que divide em etapas verificáveis.
 
 Conversa longa, antes de trocar de chat:
 
 ```text
-# Gera um resumo de até 10 linhas para colar no chat novo
 /context-summary
 ```
 
 ### Referência dos comandos
 
+Desde a 0.8.0 são 24 skills: 14 que o agente pode escolher sozinho e 10 que só rodam quando você chama (marcadas *sob demanda*). As outras foram fundidas; a última linha do `/help` diz para onde foi cada comando antigo.
+
 Instalação e estado do projeto:
 
-- `/init-agent-system` — instala estado, timeline e roadmap no projeto atual sem substituir configuração existente nem criar documentos vazios. Rode na raiz do projeto. Use `--for-cloud` para copiar também rules e subagents para Cloud Agents.
-- `/agent-status` — mostra agentes, skills, rules, hooks e o estado atual do workflow.
-- `/roadmap` — mostra a fase e a tarefa atuais, o que falta e o que está bloqueado. Também cria ou atualiza o roadmap, e `/roadmap visual` gera a visão em Canvas. Exige `/init-agent-system`.
-- `/timeline` — mostra o histórico append-only de eventos de um projeto inicializado.
-- `/lessons` — propõe, lista, confirma ou rejeita lições do projeto. Só você confirma uma lição, e só as confirmadas entram no contexto do agente. Você também pode promover uma lição confirmada para um repositório global, compartilhado por todos os seus projetos (`~/.agent-workbench/`); ela é recusada se citar caminho, URL, segredo ou o nome do projeto, e um projeto pode desligar as lições globais com `"global_lessons": false` no `layout.json`.
-- `/help` — mostra o guia de comandos dentro do Cursor.
+- `/init-agent-system` (sob demanda) — instala estado, timeline e roadmap no projeto atual sem substituir configuração existente nem criar documentos vazios. Rode na raiz do projeto. Use `--for-cloud` para copiar também rules e subagents para Cloud Agents.
+- `/agent-status` (sob demanda) — mostra agentes, skills, rules, hooks e o estado atual do workflow.
+- `/roadmap` — mostra a fase e a tarefa atuais, o que falta e o que está bloqueado. Também cria ou atualiza o roadmap, e `/roadmap visual` o mostra como Canvas. Exige `/init-agent-system`.
+- `/timeline` (sob demanda) — mostra o histórico de eventos (só acrescenta) de um projeto inicializado.
+- `/lessons` — propõe, lista, confirma ou rejeita lições do projeto. Só você confirma uma lição, e só lições confirmadas entram no contexto do agente. Você também pode promover uma lição confirmada para um armazenamento global, compartilhado por todos os seus projetos (`~/.agent-workbench/`); ela é recusada se citar caminho, URL, segredo ou o nome do projeto, e um projeto pode desligar as lições globais com `"global_lessons": false` no `layout.json`.
+- `/help` (sob demanda) — mostra o guia de comandos.
 
 Planejamento:
 
-- `/brainstorm` — para ideia ainda crua. Faz uma pergunta por vez, propõe alternativas e termina com um design aprovado por você. Não escreve código nem plano.
-- `/new-project` — repositório novo: PRD, arquitetura, especificação, tarefas e progresso. Não cria `AGENTS.md`.
-- `/feature` — feature em sistema existente: análise de impacto, especificação, tarefas, implementação, testes e review.
-- `/investigation` — entende como uma parte do sistema funciona. Não implementa.
-- `/implementation-plan` — para design já aprovado. Gera um plano com caminhos reais, exemplos de código e comandos de verificação, escrito para quem não conhece o repositório.
-- `/change-request` — escopo novo descoberto no meio da tarefa. Atualiza a especificação ou cria uma dependência antes de continuar.
+- `/brainstorm` — para uma ideia ainda crua. Faz uma pergunta por vez, propõe alternativas e termina com um desenho aprovado por você. Não escreve código nem plano. Num repositório novo, depois cria PRD, arquitetura, especificação, tarefas e progresso; não cria `AGENTS.md`.
+- `/feature` — feature num sistema existente: análise de impacto, especificação, tarefas, implementação, testes e revisão. Também trata escopo novo descoberto no meio da tarefa (change request): atualiza a especificação ou cria uma dependência antes de continuar.
+- `/implementation-plan` — para um desenho aprovado. Produz um plano com caminhos reais, exemplos de código e comandos de verificação, escrito para quem não conhece o repositório.
+- `/architecture` — pipeline de arquitetura para um sistema novo ou uma mudança estrutural: entrevista com estimativa de capacidade, duas ou três opções, `ARCHITECTURE.md` com estágios de escala e ADRs, e revisão do código e da infraestrutura contra o contrato. Diga o nome de uma etapa para rodar só ela (registrar um ADR, passar ao próximo estágio, revisar um Dockerfile).
 
 Implementação:
 
-- `/implementation` — executa um passo do plano, ligado a um requisito.
-- `/tdd` — escreve um teste que falha pelo motivo certo, depois o código mínimo, depois refatora. Sem código de produção antes do teste vermelho.
-- `/staged-task` — divide um pedido grande em 3 a 7 etapas verificáveis e executa uma por vez. Não cria PRD, ADR nem plano detalhado.
-- `/refactoring` — muda a estrutura mantendo o comportamento, coberto por testes.
-- `/git-worktree` — cria uma cópia isolada do repositório para trabalhar. Pede sua concordância e nunca faz push.
+- `/implementation` — um passo por vez: uma tarefa do plano, um pedido grande dividido em 3 a 7 etapas verificáveis, ou uma refatoração que mantém o comportamento. Teste primeiro (red, green, refactor), com testes que provam comportamento e são determinísticos.
+- `/git-worktree` (sob demanda) — cria uma cópia isolada do repositório para trabalhar. Pede sua concordância e nunca faz push.
 
 Bugs:
 
-- `/debug` — reproduz a falha e acha a causa com evidência. Não chuta patch.
-- `/root-cause` — registra sintoma, mecanismo, evidência e o teste que faltou. Só depois da causa confirmada.
-- `/bug-fix` — correção mínima depois da causa confirmada, com teste de regressão.
+- `/debug` — reproduz a falha e encontra a causa com evidência; não chuta correção. Também investiga como uma parte do sistema funciona, sem mudá-la.
+- `/bug-fix` — correção mínima depois que a causa foi confirmada, com teste de regressão e, para um defeito não trivial, o registro de causa raiz.
 
 Interface:
 
-- `/design` — pipeline completo de design para uma interface nova: entrevista, 3 direções renderizadas, `DESIGN.md` com tokens e revisão. Pula o que já foi aprovado e para onde você precisa responder ou escolher.
-- `/design-discovery` — entrevista curta, no máximo 5 perguntas com resposta recomendada, que gera `design/brief.md`.
-- `/design-directions` — 3 direções estruturalmente diferentes como prévias HTML em `design/directions/`; você escolhe uma e ajusta pelos dials de variedade, movimento e densidade.
-- `/design-system` — transforma a direção escolhida em `DESIGN.md` e `design/tokens.css`, com os pares de contraste conferidos.
+- `/design` — pipeline de design para uma interface nova: entrevista, três direções renderizadas, `DESIGN.md` com tokens e revisão. Pula as etapas aprovadas e para onde você precisa responder ou escolher.
 - `/design-review` — autocrítica em seis eixos, checklist P0/P1/P2, regras de microcopy e o lint anti-slop, relatados em prosa.
-- `/ui-ux-experiment` — constrói 2 ou 3 opções de interface para comparar. Não implementa todas.
-- `/ui-ux` — constrói a interface escolhida com os estados de vazio, erro, loading e sucesso, e verifica o fluxo. Segue o `DESIGN.md` quando ele existe e roda o lint antes de entregar.
-- `/apple-design` — motion interativo estilo Apple na web: drag, swipe, sheets, springs, momentum, interrupção e reduced motion. Também revisa interações existentes. Não cuida de layout nem dos estados da tela.
+- `/ui-ux` — constrói uma interface com os estados vazio, erro, carregando e sucesso, e verifica o fluxo; antes compara 2 ou 3 variantes quando você ainda não escolheu. Segue o `DESIGN.md` quando existe, roda o lint antes de entregar e segue sua referência de movimento no estilo Apple para arrastar, swipe, sheets e molas.
 
 Qualidade e segurança:
 
-- `/test-hygiene` — confere se os testes provam comportamento, são determinísticos e falham pelo motivo certo.
-- `/code-review` — confronta requisitos, especificação, critérios de aceite, testes e código, com Verification Audit (o teste falharia se o requisito estivesse errado?). Cada achado tem severidade e evidência.
-- `/security-review` — auditoria de segurança de uma feature ou do repositório inteiro pelo subagent `security-reviewer`, com as referências da stack. Gera relatório com achados SEC e não corrige nada sem sua autorização. Não é o subagent built-in `security-review` do Cursor.
-- `/security-best-practices` — orientação de código seguro para a stack detectada, carregando só a referência dela. Diferencia vulnerabilidade de hardening.
+- `/security-review` (sob demanda) — auditoria de segurança de uma feature ou do repositório inteiro pelo subagent `security-reviewer`, com as referências da stack. Produz um relatório com achados SEC e não corrige nada sem sua autorização. Não é o subagent `security-review` nativo do Cursor.
+- `/security-best-practices` — orientação de código seguro para a stack detectada, carregando só a referência dela. Distingue vulnerabilidade de hardening.
+- A revisão de código é o subagent `reviewer`: compara requisitos, especificação, critérios de aceite, testes e código, com uma Verification Audit (o teste falharia se o requisito estivesse errado?). Cada achado tem severidade e evidência.
 
 Documentação e entrega:
 
-- `/update-docs` — alinha a especificação, um ADR novo ou o progresso ao que mudou. Não reescreve ADR aceito.
-- `/commit-push` — branch antes de editar; com testes verdes, uma única aprovação sua para commit, push, PR e merge. Sem aprovação, nada sai da sua máquina.
-- `/context-summary` — resumo de até 10 linhas (objetivo, decisões, arquivos, próximos passos) para colar num chat novo. Não relê arquivos nem grava nada.
+- `/update-docs` (sob demanda) — alinha a especificação, um ADR novo ou o progresso com o que mudou. Não reescreve ADR aceito.
+- `/commit-push` — branch antes de editar; com os testes verdes, uma única aprovação sua para commit, push, PR e merge. Sem aprovação, nada sai da sua máquina.
+- `/context-summary` (sob demanda) — resumo de até 10 linhas (objetivo, decisões, arquivos, próximos passos) para colar num chat novo. Não relê arquivos nem escreve nada.
 
 Extensão do harness:
 
-- `/create-skill` — cria uma skill nova no seu perfil e a inclui no `/help`. Não cria a skill dentro do repositório aberto, a menos que você peça.
-- `/create-agent` — cria um subagent especializado e registra quando o orchestrator deve delegar a ele.
+- `/create-skill` (sob demanda) — cria uma skill nova no seu perfil e a inclui no `/help`. Não cria a skill dentro do repositório aberto, a menos que você peça.
+- `/create-agent` (sob demanda) — cria um subagent especializado e registra quando o orchestrator deve delegar a ele.
 
 O lint anti-slop, `agent-system/scripts/lint_design.py`, reprova (P0) índigo padrão, gradiente roxo/azul, emoji como ícone, card arredondado com faixa lateral, texto de preenchimento, métrica inventada e serviço de imagem placeholder, e avisa (P1/P2) sobre cor e fonte fora dos tokens, `transition: all`, foco removido e movimento sem reduced-motion. Cor declarada nos tokens ou na seção de cor do `DESIGN.md` é a marca e passa; cores listadas como proibidas na seção 9, não. No Claude Code, o hook roda o lint em cada arquivo de UI editado e mostra o resultado ao agente sem bloquear.
 

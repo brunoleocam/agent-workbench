@@ -1,16 +1,10 @@
----
-name: architecture-discovery
-description: Short architecture interview that turns "I want it to scale" into an approved architecture/brief.md with load, consistency, latency, budget, infrastructure target, and a capacity estimate. Use at the start of a system with no brief (entrevista de arquitetura, requisitos não funcionais).
-disable-model-invocation: true
----
-
 # Architecture discovery
 
-First step of `architecture`. Produces `architecture/brief.md`, the input for [architecture-options](../architecture-options/SKILL.md).
+First step of `architecture`. Produces `architecture/brief.md`, the input for [stage 2 (options)](stage-2-options.md).
 
 ## 0. Check whether the step is done
 
-If `architecture/brief.md` exists with `status: approved`, stop and say this step is done; the next one is `architecture-options`. If it exists as `status: draft`, continue from it instead of starting over. To revise an approved brief (the load, the team, or the target changed), the skill sets `status: draft` again, asks only about what changed, and asks for approval again; `architecture-options` must then run again too.
+If `architecture/brief.md` exists with `status: approved`, stop and say this step is done; the next one is stage 2 (options). If it exists as `status: draft`, continue from it instead of starting over. To revise an approved brief (the load, the team, or the target changed), the skill sets `status: draft` again, asks only about what changed, and asks for approval again; stage 2 (options) must then run again too.
 
 The person answering may have no architecture background. Never ask an abstract question ("What consistency model do you need?", "What is your RPO?"). Ask about their product, their users, and what hurts if something goes wrong; the technical decisions come later, as options with trade-offs.
 
@@ -56,21 +50,21 @@ From the numbers in the brief, compute and show each step:
 - Storage per year (records × size, files × size).
 - Outbound bandwidth per month, always: responses × average response size, plus files or media served. Small for an API, decisive for media.
 
-Each number says which premises it came from. A number that depends on an `inferido` premise is marked as an estimate. The worked case studies in [../architecture/references/examples/](../architecture/references/examples/) show the format.
+Each number says which premises it came from. A number that depends on an `inferido` premise is marked as an estimate. The worked case studies in [../architecture/references/examples/](examples/) show the format.
 
 ## 4. Write and approve the brief
 
-1. Write `architecture/brief.md` from [references/brief-template.md](references/brief-template.md) with `status: draft`. Every item carries its origin: `fornecido`, `observado: <file>`, or `inferido`. A section that does not apply says why.
+1. Write `architecture/brief.md` from [references/brief-template.md](brief-template.md) with `status: draft`. Every item carries its origin: `fornecido`, `observado: <file>`, or `inferido`. A section that does not apply says why.
 2. Show the brief in a short summary, highlighting the inferred items and the capacity estimate, and ask for approval or corrections.
 3. Only after the user's explicit approval, change it to `status: approved`.
 
 ## References
 
-- How load usually grows and which signal justifies each step: [../architecture/references/scaling-stages.md](../architecture/references/scaling-stages.md).
-- Choosing data stores, for questions about data size and access: [../architecture/references/data-stores.md](../architecture/references/data-stores.md).
+- How load usually grows and which signal justifies each step: [../architecture/references/scaling-stages.md](scaling-stages.md).
+- Choosing data stores, for questions about data size and access: [../architecture/references/data-stores.md](data-stores.md).
 
 ## Done when
 
-`architecture/brief.md` exists with `status: approved`, every section filled or marked as not applicable, and the capacity estimate shows its arithmetic. Next step: [architecture-options](../architecture-options/SKILL.md).
+`architecture/brief.md` exists with `status: approved`, every section filled or marked as not applicable, and the capacity estimate shows its arithmetic. Next step: [stage 2 (options)](stage-2-options.md).
 
 Do not propose options, write `ARCHITECTURE.md`, or change code or infrastructure in this step.

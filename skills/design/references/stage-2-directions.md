@@ -1,17 +1,12 @@
----
-name: design-directions
-description: Generates three structurally different visual directions as HTML previews from an approved design brief, so the user chooses by seeing them, then tunes the chosen one. Use after design-discovery (direções visuais, escolher estilo, comparar layouts).
----
-
 # Design directions
 
-Second step of `design`. Input: `design/brief.md` with `status: approved`. Without it, run [design-discovery](../design-discovery/SKILL.md) first.
+Second step of `design`. Input: `design/brief.md` with `status: approved`. Without it, run [stage 1 (discovery)](stage-1-discovery.md) first.
 
 The user chooses by looking, not by reading jargon. Each direction is a real page with the product's real content, rendered in the browser.
 
 ## 1. Plan three different bets
 
-Read the brief, the shared rules in [../design/references/anti-slop.md](../design/references/anti-slop.md), and the dials and macrostructures in [references/directions.md](references/directions.md).
+Read the brief, the shared rules in [../design/references/anti-slop.md](anti-slop.md), and the dials and macrostructures in [references/directions.md](directions.md).
 
 Fill a matrix before writing any HTML:
 
@@ -32,7 +27,7 @@ All three respect the brief: audience, task, tone, language, and every constrain
 Write four files:
 
 - `design/directions/a.html`, `design/directions/b.html`, `design/directions/c.html`: the main screen of the product in that direction.
-- `design/directions/index.html`: the three side by side in `<iframe>` elements with relative `src`, each with its name and stance underneath. Skeleton in [references/directions.md](references/directions.md).
+- `design/directions/index.html`: the three side by side in `<iframe>` elements with relative `src`, each with its name and stance underneath. Skeleton in [references/directions.md](directions.md).
 
 Each direction file:
 
@@ -71,4 +66,4 @@ If the user asks to combine parts of different directions ("a tipografia da A co
 
 ## Done when
 
-The user has named one direction and any adjustments are applied. Next step: [design-system](../design-system/SKILL.md), which turns the chosen direction into `DESIGN.md` and tokens.
+The user has named one direction and any adjustments are applied. Next step: [stage 3 (system)](stage-3-system.md), which turns the chosen direction into `DESIGN.md` and tokens.

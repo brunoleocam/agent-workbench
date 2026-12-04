@@ -22,9 +22,9 @@ def route(*args: str, root: Path | None = None):
 def test_complexity_picks_plan_or_direct() -> None:
     code, data = route("--from", "classify", "--class", "FEATURE", "--complexity", "M", "--security", "LOW")
     assert code == 0, data
-    assert data["next"] == ["plan"] and data["nodes"][0]["agent"] == "planner"
+    assert data["next"] == ["plan"] and data["nodes"][0]["agent"] == "orchestrator" and data["nodes"][0]["skill"] == "feature"
     code, data = route("--from", "classify", "--class", "FEATURE", "--complexity", "S", "--security", "LOW")
-    assert data["next"] == ["implement_direct"] and data["nodes"][0]["agent"] == "implementer"
+    assert data["next"] == ["implement_direct"] and data["nodes"][0]["skill"] == "implementation"
     code, data = route("--from", "classify", "--class", "BUG_FIX", "--complexity", "M", "--security", "LOW")
     assert data["next"] == ["debug"]
     assert any("class BUG_FIX" in reason for reason in data["reason"])
@@ -49,13 +49,13 @@ def test_high_risk_fans_out_to_security() -> None:
     assert data["next"] == ["fix_failure"]
 
 
-def test_new_interface_goes_to_designer() -> None:
+def test_new_interface_goes_to_design() -> None:
     base = ["--from", "plan", "--class", "FEATURE", "--complexity", "M", "--security", "LOW"]
     assert route(*base)[0] == 2  # a forgotten --interface is an error, not "no UI"
     code, data = route(*base, "--interface", "existing")
     assert data["next"] == ["spec_check"]
     code, data = route(*base, "--interface", "new")
-    assert data["next"] == ["design"] and data["nodes"][0]["agent"] == "designer"
+    assert data["next"] == ["design"] and data["nodes"][0]["skill"] == "design"
     code, data = route("--from", "design")
     assert data["next"] == ["choose_direction"] and data["status"] == "needs_decision"
     code, data = route(*base, "--interface", "new", "--design-approved")
