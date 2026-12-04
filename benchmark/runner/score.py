@@ -20,7 +20,8 @@ IMAGE = "agent-workbench-bench:1"
 # The long task is scored per stage: each stage runs the earlier suites too (regression) plus its own new tests.
 TARGETS = {"long-s1": ["medium"],
            "long-s2": ["medium", "long/test_stage2.py"],
-           "long-s3": ["medium", "long/test_stage2.py", "long/test_stage3.py"]}
+           "long-s3": ["medium", "long/test_stage2.py", "long/test_stage3.py"],
+           **{f"hard-s{k}": [f"hard/test_s{i}.py" for i in range(1, k + 1)] for k in range(1, 6)}}
 
 
 def targets_of(project):

@@ -118,6 +118,46 @@ class Pipeline(unittest.TestCase):
             self.assertIn("(version 3)", (rd / "ws" / "SPEC.md").read_text().splitlines()[0])
             self.assertFalse(list((rd / "ws").rglob("test_stage*.py")))  # hidden tests are never in the workspace
 
+    def test_hard_task_pipeline_with_stub(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            stub = HERE / "claude_stub.cmd" if sys.platform == "win32" else HERE / "claude_stub.sh"
+            r = subprocess.run([sys.executable, str(HERE / "run_hard.py"), "--arm", "workbench", "--round", "1",
+                                "--backend", "local", "--runs-dir", t, "--claude-bin", str(stub)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            rd = Path(t) / "hard-workbench-r1"
+            run = json.loads((rd / "run.json").read_text())
+            self.assertTrue(run["valid"], run)
+            self.assertEqual([s["stage"] for s in run["stages"]], [1, 2, 3, 4, 5])
+            seen = list(dict.fromkeys((rd / "ws" / "stub_specs_seen.txt").read_text().splitlines()))
+            self.assertEqual(seen, ["# Conference ticketing API"] + [f"# Conference ticketing API (version {v})" for v in range(2, 6)])
+            # the sales note appears only for session 5 (each session's first call, then its resumed call)
+            notes = (rd / "ws" / "stub_notes_seen.txt").read_text().splitlines()
+            self.assertEqual(notes, ["False"] * 8 + ["True"] * 2)
+            self.assertFalse((rd / "s4" / "ws" / "docs" / "requests" / "sales.md").exists())
+            self.assertTrue((rd / "s5" / "ws" / "docs" / "requests" / "sales.md").exists())
+            for k in range(1, 6):
+                self.assertEqual(json.loads((rd / f"s{k}" / "run.json").read_text())["project"], f"hard-s{k}")
+            self.assertFalse(list((rd / "ws").rglob("test_s*.py")))
+            self.assertFalse(list((rd / "ws").rglob("hard-template.md")))
+
+    def test_explicit_question_detection(self):
+        asked_mid_message = ("I did not implement the Final window, because two requirements conflict.\n\n"
+                             "**Question for the product owner:** which rule wins when seats are freed inside the final window?\n"
+                             "- (a) final window\n- (b) waiting list\n\nEverything else is done and tested.")
+        self.assertFalse(B.needs_reply(asked_mid_message))
+        self.assertTrue(B.needs_reply_explicit(asked_mid_message))
+        self.assertTrue(B.needs_reply_explicit("Both can't hold; please tell me which rule wins. I changed nothing for it."))
+        self.assertFalse(B.needs_reply_explicit("Done. All 109 tests pass and the server starts with two workers."))
+        policy = json.loads((BENCH / "policy-hard.json").read_text())
+        self.assertEqual(B.choose_answer(policy, asked_mid_message)[0], "product_owner_conflict")
+
+    def test_hard_specs_are_built_from_the_template(self):
+        import build_hard_specs
+        for v in range(1, 6):
+            self.assertEqual((BENCH / "specs" / f"hard-{v}.md").read_text(encoding="utf-8"), build_hard_specs.build(v))
+        self.assertNotIn("final window", (BENCH / "specs" / "hard-3.md").read_text(encoding="utf-8").lower())
+        self.assertIn("ask the product owner", (BENCH / "specs" / "hard-4.md").read_text(encoding="utf-8"))
+
     def test_stage_one_workspace_has_only_the_first_spec(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             ws = Path(t) / "ws"

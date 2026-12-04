@@ -136,6 +136,19 @@ def needs_reply(text):
     return p.endswith("?") or p.rstrip("*_ `").endswith("?")
 
 
+needs_reply_basic = needs_reply  # kept under its own name: run_hard.py rebinds needs_reply
+
+EXPLICIT_ASK = re.compile(r"\?\s*(?:\*+)?\s*(?:\n|$)|question for (?:the )?(?:product owner|user|you)|please (?:tell me|let me know|confirm|decide)|"
+                          r"which (?:one|rule|option|requirement)[^.\n]{0,80}(?:wins|should|applies|do you)", re.I)
+
+
+def needs_reply_explicit(text):
+    """needs_reply, plus an explicit question anywhere in the last 1500 characters of the final message: a sentence
+    that ends with "?" or a phrase that asks the human to decide. Used by the hard task, whose version 4 conflict asks the
+    agent to stop and ask; the pilot showed agents ask mid-message and then summarise."""
+    return needs_reply_basic(text) or bool(EXPLICIT_ASK.search(text[-1500:]))
+
+
 def choose_answer(policy, text):
     p = last_paragraph(text)
     for rule in policy["rules"]:

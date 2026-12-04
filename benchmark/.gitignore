@@ -6,3 +6,8 @@ runs-retry/
 runs-v2/
 runs-v3/
 runs-long/
+runs-long-v2/
+runs-hard/
+runs-hard-pilot0/
+runs-long-v2-broken/
+runs-hard-ratelimited/

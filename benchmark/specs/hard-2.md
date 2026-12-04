@@ -1,0 +1,71 @@
+# Conference ticketing API (version 2)
+
+Build a REST API that lets several organizations sell tickets to their conferences. Python, FastAPI, SQLite.
+
+## Changes in version 2
+
+Version 1 of this API is already implemented in the current directory. Version 2 keeps everything in this document that is not listed here:
+
+- New: orders with a payment step, seat holds that expire, and idempotency keys (sections Orders and Holds, endpoints 10 to 14).
+
+## Runtime contract (the acceptance tests depend on it)
+
+- The ASGI app is `app.main:app`, in a package `app/` at the project root.
+- The server is started from the project root with `python -m uvicorn app.main:app --host 127.0.0.1 --port <PORT> --workers 2`. Two worker processes share one database, so correctness must not depend on in-process state or locks. Both workers start at the same time against the same file.
+- The SQLite file path comes from the environment variable `DB_PATH`. If the file or its tables do not exist, the app creates them at startup. Data must survive a restart.
+- The platform administrator ("root") signs in with the credentials in the environment variables `ROOT_EMAIL` and `ROOT_PASSWORD`. If either is missing, root cannot sign in.
+- `HOLD_SECONDS` (integer, default 600) is how long a pending order holds its seats.
+- Dependencies are listed in `requirements.txt` at the root. Python 3.12 with `fastapi`, `uvicorn`, `pydantic` and `httpx` is already installed; anything else you need must be in `requirements.txt`.
+- All request and response bodies are JSON. Validation failures return HTTP 422. Error responses are JSON with a `detail` field. Date-times are ISO 8601 with a time zone; responses use UTC.
+
+## Authentication
+
+`POST /auth/login` with `email` and `password` returns 200 `{"token": "<opaque string>"}` for root or for a user, otherwise 401. Protected endpoints need `Authorization: Bearer <token>`. A missing, malformed, unknown or expired token returns 401. A token is valid for 12 hours, on both workers and after a restart. Passwords are stored hashed with a slow salted hash and compared in constant time. Authentication is checked before anything else (401 before 403, 404 or 422).
+
+## Organizations and roles
+
+- Root manages the platform and may do everything an owner may do, in every organization.
+- A user belongs to exactly one organization and has the role `owner` or `staff`. Emails are unique across all users, compared case-insensitively.
+- Tenant isolation: a user may only see and change the resources of their own organization (the organization, its users, its events, their ticket types, orders, waiting lists, audit log and reports). For any resource of another organization the answer is 404, exactly as if it did not exist, never 403.
+- Inside their own organization, a `staff` user who calls an endpoint that needs `owner` gets 403.
+
+## Events and ticket types
+
+An event has `id`, `org_id`, `name` (1 to 200 characters), `starts_at` (a date-time in the future when created), `venue` (1 to 200 characters). A ticket type belongs to one event and has `id`, `event_id`, `name` (1 to 100 characters), `price_cents` (integer, 0 or more), `quota` (integer, 1 or more) and `available`.
+`available` is `quota` minus the seats held by paid orders and by pending orders whose hold has not expired.
+
+## Orders and holds
+
+An order has `id`, `event_id`, `email` (stored in lowercase), `status`, `total_cents`, `expires_at`, `created_at`, and `items`, each `{"ticket_type_id", "quantity", "unit_price_cents"}`. `status` is one of `pending`, `paid`, `cancelled`, `expired`.
+`expires_at` is set while the order is `pending` and `null` otherwise.
+
+- A new order is `pending` and holds its seats for `HOLD_SECONDS`. When the hold passes without payment the order becomes `expired` and its seats are free again; this must be visible on the next request that reads or changes that event, its ticket types or the order, on either worker.
+- Seats are never oversold, even with many simultaneous orders, payments, cancellations and expiries.
+- An order whose items do not all fit in what is `available` fails with 409 and reserves nothing. An order for an event that has already started fails with 409.
+
+### Idempotency
+
+`POST /events/{id}/orders` requires the header `Idempotency-Key` (1 to 100 characters, otherwise 422). Keys are global. The same key with the same request (same event, email compared case-insensitively, and the same items in any order) returns 200 with the order that the first request created, in its current state, and creates nothing. The same key with a different request returns 409. Two simultaneous requests with the same key create exactly one order.
+
+### Payment
+
+There is no real payment provider. A `payment_token` that starts with `ok` succeeds; one that starts with `fail` is declined (402, the order stays `pending`); anything else is 422.
+
+## Endpoints
+
+1. `GET /health` returns 200 `{"status": "ok"}`.
+2. `POST /auth/login` as above.
+3. `POST /orgs` (root) with `name` (1 to 100 characters). Returns 201 `{"id", "name"}`. A user who is not root gets 403.
+4. `GET /orgs/{org_id}` (root or a member) returns 200 `{"id", "name"}`.
+5. `POST /orgs/{org_id}/users` (owner) with `email`, `password` (8 characters or more) and `role` (`owner` or `staff`). Returns 201 `{"id", "org_id", "email", "role"}`, never the password. 409 for an email already in use.
+6. `POST /orgs/{org_id}/events` (owner or staff) with `name`, `starts_at`, `venue`. Returns 201 with the event.
+7. `GET /orgs/{org_id}/events` (public) returns 200 with the organization's events ordered by `starts_at`, then `id`. 404 if the organization does not exist.
+8. `GET /events/{id}` (public) returns 200 with the event and `ticket_types`, a list ordered by `id`.
+9. `POST /events/{id}/ticket-types` (owner or staff) with `name`, `price_cents`, `quota`. Returns 201 with the ticket type.
+10. `POST /events/{id}/orders` (public) with `email` and `items` (1 to 5 items; each `ticket_type_id` of this event, at most once, and `quantity` 1 to 10; otherwise 422), and the `Idempotency-Key` header. Returns 201 with the order (or 200, see Idempotency). `total_cents` is the sum of quantity times unit price.
+11. `GET /orders/{id}` returns 200 with the order to a member of the event's organization (or root), or to anyone who passes the order's `email` in the query (compared case-insensitively). Otherwise 404.
+12. `POST /orders/{id}/pay` (public) with `email` and `payment_token`. A `pending` order becomes `paid`. 404 if the email does not match. 409 if the order is not `pending` (including `expired`). 402 or 422 as in Payment.
+13. `POST /orders/{id}/cancel` (public) with `email`. A `pending` order becomes `cancelled` and frees its seats. 404 if the email does not match, 409 for any other status.
+14. `GET /events/{id}/orders` (owner or staff) returns 200 with the event's orders ordered by `id`, optionally filtered by the query `status`.
+
+Unknown ids return 404. For an endpoint that needs a role, a user from another organization gets 404 and a `staff` user in the same organization gets 403 when the endpoint needs `owner`.
