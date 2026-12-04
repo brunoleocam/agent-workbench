@@ -1,11 +1,6 @@
----
-name: new-project
-description: Scaffolds a spec-driven greenfield project with PRD, architecture, ADR, specs, tasks, and progress before implementation. Use when starting a new project, new repository, new product, or when the user asks to create a project from scratch (projeto novo, greenfield, do zero).
----
-
 # New project
 
-A greenfield project. Do not implement behavior before the problem, requirements, and acceptance criteria exist.
+Scaffold for a greenfield project, used by `brainstorm` once the design is approved. Do not implement behavior before the problem, requirements, and acceptance criteria exist.
 
 ## Before creating files
 

@@ -51,7 +51,7 @@ For each component the product uses (button, input, select, card, list row, nav,
 - Durations and easings as tokens, by purpose (feedback, transition, emphasis).
 - What moves and what never moves.
 - The reduced-motion behavior.
-- When the product has drag, swipe, sheets, or spring animation, follow the `apple-design` skill and name which of its rules apply.
+- When the product has drag, swipe, sheets, or spring animation, follow the `apple-design` motion reference of `ui-ux` (`skills/ui-ux/references/apple-design/`) and name which of its rules apply.
 
 ## 8. Voz e microcopy
 

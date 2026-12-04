@@ -109,7 +109,7 @@ def test_stop_still_blocks_other_failures_and_protects_the_pending_finding() -> 
 def test_instructions_name_the_marker() -> None:
     for relative in (
         "agents/reviewer.md", "agents/security-reviewer.md", "rules/04-change-management.mdc", "rules/05-code-review.mdc",
-        "skills/code-review/SKILL.md", "skills/security-review/SKILL.md", "agent-system/docs/artifacts.md",
+        "skills/security-review/SKILL.md", "agent-system/docs/artifacts.md",
         "agent-system/templates/CLAUDE.md",
     ):
         assert "Spec change" in (ROOT / relative).read_text(encoding="utf-8"), relative

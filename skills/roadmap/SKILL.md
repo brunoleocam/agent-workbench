@@ -35,6 +35,6 @@ Legend: [x] done · [~] in progress · [ ] pending · [!] blocked
 No argument: show. With "create", "update", or "visual": the requested mode.
 
 - **Show**: read only `ROADMAP.md`. Reply with the "You are here" line, the count by status, the tasks in progress and blocked, and the next 3 pending ones whose dependencies are already done. Do not list the done tasks.
-- **Create**: from the approved plan or the tasks in `docs/tasks/`. If there is no plan, use `/staged-task` or the `planner` first. If a roadmap already exists, extend it; do not rewrite done items.
+- **Create**: from the approved plan or the tasks in `docs/tasks/`. If there is no plan, use `/implementation-plan` or the Staged request section of `implementation` first. If a roadmap already exists, extend it; do not rewrite done items.
 - **Update**: edit only the lines that changed and the "You are here" line. Status `[x]` only with evidence (test, command, or review). A new task from a change request goes in the right phase, with its dependency.
 - **Visual**: read the `canvas` skill and generate a canvas from `ROADMAP.md`, with phases as columns or lanes, tasks colored by status, dependencies, and the current position highlighted. The file remains the source of truth; the canvas is only the view.

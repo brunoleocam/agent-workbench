@@ -2,12 +2,21 @@
 
 Versions before 0.7.0 are summarized under "New in" in the README.
 
-## Unreleased
+## 0.8.0 (2026-12-04)
+
+### Changed (fewer skills and agents, ADR-0007)
+
+- 42 skills became 24: 14 the agent can pick, 10 that run only when the user calls them. In 0.7.0, 16 of the 32 model-visible skills were listed with no description because the listing overflowed; now every description fits. Review and evidence: `docs/progress/skill-agent-review.md`.
+- Pipeline stages became references of their pipeline: `design-discovery`, `design-directions`, `design-system` are `skills/design/references/stage-*.md`; `architecture-discovery`, `-options`, `-system`, `-review` are `skills/architecture/references/stage-*.md`. Run `/design` or `/architecture` and name the stage.
+- Merged: `tdd`, `test-hygiene`, `staged-task`, `refactoring` → `implementation`; `root-cause` → `bug-fix` (the record step); `investigation` → `debug`; `change-request` → `feature`; `new-project` → `brainstorm` (`references/new-project.md`); `ui-ux-experiment` → `ui-ux` (comparing variants) and `apple-design` → `ui-ux/references/apple-design/` (license kept); `code-review` → the `reviewer` agent.
+- `update-docs`, `context-summary`, and `git-worktree` are user-only (`disable-model-invocation`).
+- 10 agents became 4. The main session plans, implements, tests, and debugs with the skills; `reviewer`, `security-reviewer`, and `design-reviewer` do the independent reviews; `orchestrator` stays for `claude --agent` and Cursor. `planner`, `implementer`, `tester`, `debugger`, `designer`, and `frontend-implementer` were removed; their instructions moved to `feature/references/planning.md`, `implementation` (and `references/proofs.md`), `debug`, `design`, and `ui-ux`.
+- `workflow.json`: the nodes of the removed agents keep their ids and edges, with `agent: orchestrator` and a new `skill` field. `next_step.py` returns `skill`, and `validate_workflow.py --mermaid` shows it.
+- Rules `00`, `01`, `02`, `economia-de-tokens`, the `CLAUDE.md` template, `contracts.md`, `/help`, and both READMEs follow the new set. `/help` ends with where each removed command went.
 
 ### Changed
 
 - Rule 03 asks for a test with two or more processes on the same store for code that keeps shared state, including startup initialization. Found in the benchmark's medium round (a start race in 2 of 9 runs).
-- `architecture-discovery`, `architecture-options` and `architecture-review` are explicit commands (`disable-model-invocation`), like the other stage-style skills. The `architecture` pipeline still links them. Their descriptions no longer load in every session. The remaining skills are unchanged: the benchmark saw 0 of 42 used, but agents and rules refer to the others by name, so cutting them needs a separate decision.
 
 ### Added (spec first)
 

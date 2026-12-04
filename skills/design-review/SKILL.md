@@ -5,7 +5,7 @@ description: Reviews a screen or direction preview for design quality: six score
 
 # Design review
 
-Last step of `design`, and the check `ui-ux` and the `frontend-implementer` agent run before delivering a screen. It is a quality bar, not a performance: review, fix, and say what happened.
+Last step of `design`, and the check `ui-ux` runs before delivering a screen (the `design-reviewer` agent runs it independently). It is a quality bar, not a performance: review, fix, and say what happened.
 
 Inputs: the screen or preview, `DESIGN.md` and `design/tokens.css` when they exist, and `design/brief.md`. Without a `DESIGN.md`, review against the brief and the shared rules only.
 

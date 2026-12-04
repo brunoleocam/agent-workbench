@@ -1,6 +1,6 @@
 """Structural validation of a task plan: links to REQ/AC, verification, dependencies, status, and evidence.
 
-Granularity and plan quality stay with the planner. This script checks structure only.
+Granularity and plan quality stay with the plan's author. This script checks structure only.
 """
 
 from __future__ import annotations

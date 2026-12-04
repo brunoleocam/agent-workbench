@@ -142,12 +142,12 @@ def test_skill_events_hold_names_only() -> None:
         opt_in(root)
         common = {"session_id": "s1", "cwd": str(root)}
         assert hook({**common, "hook_event_name": "PostToolUse", "tool_name": "Skill",
-                     "tool_input": {"skill": "agent-workbench:tdd", "args": "password=hunter2"}, "tool_response": "ok"}, root) == {}
-        assert hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/agent-workbench:code-review secret text"}, root) == {}
+                     "tool_input": {"skill": "agent-workbench:implementation", "args": "password=hunter2"}, "tool_response": "ok"}, root) == {}
+        assert hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/agent-workbench:bug-fix secret text"}, root) == {}
         assert hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "plain question with /path/in/it"}, root) == {}
         assert hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/not-a-plugin-skill hello"}, root) == {}
         found = [event for event in events(root) if event["event"] == "SKILL_USED"]
-        assert [event["summary"] for event in found] == ["tdd", "code-review"]
+        assert [event["summary"] for event in found] == ["implementation", "bug-fix"]
         raw = (root / ".agent-system" / "timeline" / "events.jsonl").read_text(encoding="utf-8")
         assert "hunter2" not in raw and "secret text" not in raw
 
@@ -542,10 +542,10 @@ def test_skill_events_skip_builtins_and_duplicates() -> None:
         common = {"session_id": "s1", "cwd": str(root)}
         hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/help"}, root)
         hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/security-review"}, root)
-        hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/agent-workbench:tdd go"}, root)
-        hook({**common, "hook_event_name": "PostToolUse", "tool_name": "Skill", "tool_input": {"skill": "agent-workbench:tdd"}, "tool_response": "ok"}, root)
+        hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/agent-workbench:implementation go"}, root)
+        hook({**common, "hook_event_name": "PostToolUse", "tool_name": "Skill", "tool_input": {"skill": "agent-workbench:implementation"}, "tool_response": "ok"}, root)
         hook({**common, "hook_event_name": "UserPromptSubmit", "prompt": "/agent-workbench:help"}, root)
-        assert [event["summary"] for event in events(root) if event["event"] == "SKILL_USED"] == ["tdd", "help"]
+        assert [event["summary"] for event in events(root) if event["event"] == "SKILL_USED"] == ["implementation", "help"]
 
 
 def test_ci_gate_keeps_the_base_complexity_and_follows_task_files() -> None:

@@ -147,8 +147,7 @@ BRIEF_SECTIONS = [
 
 
 def test_architecture_discovery_skill() -> None:
-    skill = read(SKILLS / "architecture-discovery" / "SKILL.md")
-    assert "name: architecture-discovery" in skill
+    skill = read(REFS / "stage-1-discovery.md")
     for needle in (
         "**at most 6 questions**",
         "**The infrastructure target. Always asked**",
@@ -159,7 +158,7 @@ def test_architecture_discovery_skill() -> None:
         "sets `status: draft` again",
     ):
         assert needle in skill, needle
-    template = read(SKILLS / "architecture-discovery" / "references" / "brief-template.md")
+    template = read(REFS / "brief-template.md")
     assert "status: draft" in template
     for heading in BRIEF_SECTIONS:
         assert heading in template, heading
@@ -168,11 +167,10 @@ def test_architecture_discovery_skill() -> None:
 
 
 def test_architecture_options_skill() -> None:
-    skill = read(SKILLS / "architecture-options" / "SKILL.md")
-    assert "name: architecture-options" in skill
+    skill = read(REFS / "stage-2-options.md")
     for needle in ("Mermaid", "Kubernetes", "**Stop and wait**", "Do not write `ARCHITECTURE.md`", "`status: approved`"):
         assert needle in skill, needle
-    template = read(SKILLS / "architecture-options" / "references" / "options-template.md")
+    template = read(REFS / "options-template.md")
     assert "status: draft" in template and "choice:" in template
     for column in ("Custo mensal", "Complexidade operacional", "Pontos únicos de falha", "Se a carga dobrar", "Deixa de servir quando"):
         assert column in template, column
@@ -180,8 +178,7 @@ def test_architecture_options_skill() -> None:
 
 
 def test_architecture_system_skill() -> None:
-    skill = read(SKILLS / "architecture-system" / "SKILL.md")
-    assert "name: architecture-system" in skill
+    skill = read(REFS / "stage-3-system.md")
     for needle in (
         "`adr_dir`",
         "## Alternatives",
@@ -193,7 +190,7 @@ def test_architecture_system_skill() -> None:
         assert needle in skill, needle
     move = skill.split("## 6. Moving to the next stage", 1)[1]
     assert "confirmation" in move, "a stage move needs the user's confirmation"
-    template = read(SKILLS / "architecture-system" / "references" / "architecture-template.md")
+    template = read(REFS / "architecture-template.md")
     assert "status: draft" in template
     assert contract_headings(template) == SECTIONS
     for field in STAGE_FIELDS:
@@ -203,12 +200,14 @@ def test_architecture_system_skill() -> None:
 def test_architecture_orchestration_and_review_skills() -> None:
     chain = read(SKILLS / "architecture" / "SKILL.md")
     assert "name: architecture" in chain
-    order = [chain.index(name) for name in ("architecture-discovery", "architecture-options", "architecture-system", "architecture-review")]
+    order = [chain.index(name) for name in ("stage-1-discovery.md", "stage-2-options.md", "stage-3-system.md", "stage-4-review.md")]
     assert order == sorted(order), order
     assert "status: approved" in chain
-    review = read(SKILLS / "architecture-review" / "SKILL.md")
-    assert "name: architecture-review" in review and "<plugin>/agent-system/scripts/lint_infra.py" in review
-    checklist = read(SKILLS / "architecture-review" / "references" / "review-checklist.md").lower()
+    review = read(REFS / "stage-4-review.md")
+    assert "<plugin>/agent-system/scripts/lint_infra.py" in review
+    checklist = read(REFS / "review-checklist.md").lower()
     for needle in ("idempot", "correlation", "secret", "section 2", "p0-unpinned-image"):
         assert needle in checklist, needle
     assert "/architecture" in read(SKILLS / "help" / "SKILL.md")
+    for stage in ("discovery", "options", "system", "review"):
+        assert not (SKILLS / f"architecture-{stage}").exists(), stage

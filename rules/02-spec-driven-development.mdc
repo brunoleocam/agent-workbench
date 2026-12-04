@@ -29,6 +29,6 @@ IDs: `REQ-NNN` requirement, `AC-NNN` criterion, `ADR-NNNN` decision, `TASK-NNN` 
 
 - Behavioral requirement in EARS: `WHEN <trigger> THE SYSTEM SHALL <response>` (also `WHILE`, `IF ... THEN`, `WHERE`). A purely technical requirement can be structured natural language.
 - A requirement says what; a criterion says how to observe it (Given/When/Then); a task says what to change.
-- EARS grammar does not make a requirement correct. Semantic quality belongs to the planner and the review.
+- EARS grammar does not make a requirement correct. Semantic quality belongs to whoever writes the spec and to the review.
 - `validate_spec.py --feature <slug> --require-approval` before the tasks; `validate_tasks.py` before implementing.
 - XS and S do not use this structure. An old spec without IDs is not migrated.

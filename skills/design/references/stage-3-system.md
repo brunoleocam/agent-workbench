@@ -1,11 +1,6 @@
----
-name: design-system
-description: Turns the chosen direction into design/DESIGN.md and design/tokens.css: color roles with contrast pairs, type scale, spacing, component states, motion, and voice. Use after design-directions or to update DESIGN.md (design system, tokens, paleta e tipografia).
----
-
 # Design system
 
-Third step of `design`. Input: the direction the user chose in `design/directions/` (see [design-directions](../design-directions/SKILL.md)) and `design/brief.md`. Output: `DESIGN.md` and `design/tokens.css`, the contract every screen follows.
+Third step of `design`. Input: the direction the user chose in `design/directions/` (see [stage 2 (directions)](stage-2-directions.md)) and `design/brief.md`. Output: `DESIGN.md` and `design/tokens.css`, the contract every screen follows.
 
 ## 1. Existing DESIGN.md
 
@@ -13,18 +8,18 @@ If `design/DESIGN.md` already exists, read it first. A `DESIGN.md` left at the p
 
 ## 2. Write DESIGN.md
 
-Follow [../design/references/design-md-format.md](../design/references/design-md-format.md): the front matter and the nine sections with their exact headings, in order. Extract every value from the chosen direction's `:root`; do not invent a new look at this step.
+Follow [../design/references/design-md-format.md](design-md-format.md): the front matter and the nine sections with their exact headings, in order. Extract every value from the chosen direction's `:root`; do not invent a new look at this step.
 
 - Section 1 states the distinctive choice of the direction in one concrete sentence.
-- Section 9 lists the lint P0 rules from [../design/references/anti-slop.md](../design/references/anti-slop.md), the project's own don'ts with reasons, and what the brief marked as "Do not copy".
-- Section 7 points to the `apple-design` skill when the product has drag, swipe, sheets, or springs.
-- Section 8 follows [../design/references/microcopy.md](../design/references/microcopy.md).
+- Section 9 lists the lint P0 rules from [../design/references/anti-slop.md](anti-slop.md), the project's own don'ts with reasons, and what the brief marked as "Do not copy".
+- Section 7 points to the `apple-design` motion reference of `ui-ux` when the product has drag, swipe, sheets, or springs.
+- Section 8 follows [../design/references/microcopy.md](microcopy.md).
 
-For complete examples of the format, see [../design/references/examples/](../design/references/examples/editorial-calm.md).
+For complete examples of the format, see [../design/references/examples/](examples/editorial-calm.md).
 
 ## 3. Write design/tokens.css
 
-Start from [references/tokens-template.css](references/tokens-template.css). Every token lives in `:root`. Rules:
+Start from [references/tokens-template.css](tokens-template.css). Every token lives in `:root`. Rules:
 
 - **Same values.** Every color, font, size, and spacing value named in `DESIGN.md` exists in `design/tokens.css` with the same value, and the reverse.
 - **Spacing in multiples of 4px**: `--space-1: 4px`, `--space-2: 8px`, and up.
@@ -53,4 +48,4 @@ Write `design/DESIGN.md` with `status: draft`, summarize it in a few lines (stan
 
 ## Done when
 
-`DESIGN.md` has `status: approved` and the nine sections, `design/tokens.css` matches it, every contrast pair passes, and the lint reports no P0 on `design/`. Next step: [design-review](../design-review/SKILL.md) on the chosen direction, then `ui-ux` or the `frontend-implementer` agent, one screen at a time.
+`DESIGN.md` has `status: approved` and the nine sections, `design/tokens.css` matches it, every contrast pair passes, and the lint reports no P0 on `design/`. Next step: [design-review](../../design-review/SKILL.md) on the chosen direction, then `ui-ux` or the `frontend-implementer` agent, one screen at a time.

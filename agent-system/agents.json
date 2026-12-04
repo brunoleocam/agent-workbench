@@ -4,42 +4,12 @@
     {
       "name": "orchestrator",
       "type": "custom",
-      "purpose": "Tech lead. Classifies the request and delegates specialized work.",
+      "purpose": "Tech lead. Classifies the request, plans, implements, tests, and debugs with the skills, and delegates the independent reviews.",
       "status": "active",
       "created_at": "2026-09-28T20:00:00+00:00",
       "scope": "user",
       "recommended_for": "Any non-trivial software change.",
       "dependencies": []
-    },
-    {
-      "name": "planner",
-      "type": "custom",
-      "purpose": "Requirements, spec, ADR, and task plan. Does not implement.",
-      "status": "active",
-      "created_at": "2026-09-28T20:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "GREENFIELD, FEATURE, and significant CHANGE_DURING_IMPLEMENTATION.",
-      "dependencies": ["orchestrator"]
-    },
-    {
-      "name": "implementer",
-      "type": "custom",
-      "purpose": "Implements one specified task and reports the diff.",
-      "status": "active",
-      "created_at": "2026-09-28T20:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "A single task with a spec and verification.",
-      "dependencies": ["planner"]
-    },
-    {
-      "name": "tester",
-      "type": "custom",
-      "purpose": "Writes and runs tests and evals. Reports objective evidence.",
-      "status": "active",
-      "created_at": "2026-09-28T20:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "Verification, regression, and AI evals.",
-      "dependencies": ["implementer"]
     },
     {
       "name": "reviewer",
@@ -49,17 +19,9 @@
       "created_at": "2026-09-28T20:00:00+00:00",
       "scope": "user",
       "recommended_for": "After tests pass on a non-trivial change.",
-      "dependencies": ["tester"]
-    },
-    {
-      "name": "debugger",
-      "type": "custom",
-      "purpose": "Reproduces a failure and finds the root cause before a fix.",
-      "status": "active",
-      "created_at": "2026-09-28T20:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "BUG_FIX and test failures.",
-      "dependencies": ["orchestrator"]
+      "dependencies": [
+        "orchestrator"
+      ]
     },
     {
       "name": "security-reviewer",
@@ -69,27 +31,9 @@
       "created_at": "2026-11-03T12:00:00+00:00",
       "scope": "user",
       "recommended_for": "Security risk HIGH or CRITICAL, sensitive surfaces, or /security-review.",
-      "dependencies": ["orchestrator"]
-    },
-    {
-      "name": "designer",
-      "type": "custom",
-      "purpose": "Decides the visual identity with the user: design brief, three rendered directions, DESIGN.md and tokens. Writes no production code.",
-      "status": "active",
-      "created_at": "2026-11-11T12:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "A new visual interface without an approved DESIGN.md.",
-      "dependencies": ["orchestrator"]
-    },
-    {
-      "name": "frontend-implementer",
-      "type": "custom",
-      "purpose": "Implements one screen bound to DESIGN.md and the tokens, with every state and the anti-slop lint clean.",
-      "status": "active",
-      "created_at": "2026-11-11T12:00:00+00:00",
-      "scope": "user",
-      "recommended_for": "A UI task once DESIGN.md is approved.",
-      "dependencies": ["designer"]
+      "dependencies": [
+        "orchestrator"
+      ]
     },
     {
       "name": "design-reviewer",
@@ -99,7 +43,9 @@
       "created_at": "2026-11-11T12:00:00+00:00",
       "scope": "user",
       "recommended_for": "After a screen is built, before delivery.",
-      "dependencies": ["frontend-implementer"]
+      "dependencies": [
+        "orchestrator"
+      ]
     }
   ]
 }

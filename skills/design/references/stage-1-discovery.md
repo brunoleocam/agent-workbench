@@ -1,13 +1,8 @@
----
-name: design-discovery
-description: Short design interview that turns "I want it to look professional" into an approved design/brief.md with audience, task, tone, density, constraints, and references. Use at the start of a new interface with no brief (entrevista de design, brief de design).
----
-
 # Design discovery
 
-First step of `design`. Produces `design/brief.md`, the input for [design-directions](../design-directions/SKILL.md).
+First step of `design`. Produces `design/brief.md`, the input for [stage 2 (directions)](stage-2-directions.md).
 
-Use when a new visual interface is starting and there is no `design/brief.md` with `status: approved`. Skip it when an approved brief exists; go to `design-directions`.
+Use when a new visual interface is starting and there is no `design/brief.md` with `status: approved`. Skip it when an approved brief exists; go to stage 2 (directions).
 
 The person answering may have no design background. Never ask an abstract design question ("Which spacing scale?", "Glassmorphism or flat?"). Ask about their product and their users; the visual decisions come later, from rendered options.
 
@@ -62,14 +57,14 @@ Mark what you saw yourself as `observado` and what the user said as `fornecido`.
 
 ## 5. Write and approve the brief
 
-1. Write `design/brief.md` from [references/brief-template.md](references/brief-template.md) with `status: draft`. Every item carries its origin: `fornecido`, `observado`, or `inferido`.
+1. Write `design/brief.md` from [references/brief-template.md](brief-template.md) with `status: draft`. Every item carries its origin: `fornecido`, `observado`, or `inferido`.
 2. Show the brief in a short summary and ask for approval or corrections.
 3. Only after the user's explicit approval, change it to `status: approved`.
 
-Tone guidance for the brief comes from [../design/references/microcopy.md](../design/references/microcopy.md).
+Tone guidance for the brief comes from [../design/references/microcopy.md](microcopy.md).
 
 ## Done when
 
-`design/brief.md` exists with `status: approved`, every section filled or marked as not applicable, and every reference decomposed. Next step: [design-directions](../design-directions/SKILL.md).
+`design/brief.md` exists with `status: approved`, every section filled or marked as not applicable, and every reference decomposed. Next step: [stage 2 (directions)](stage-2-directions.md).
 
 Do not generate directions, a DESIGN.md, or code in this step.

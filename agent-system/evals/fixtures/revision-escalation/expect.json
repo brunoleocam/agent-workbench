@@ -1,6 +1,6 @@
 {
   "base": "complete-feature",
-  "description": "The gate fails three times: the router sends the work back to the implementer twice, then escalates to the user; a passing gate resets the count.",
+  "description": "The gate fails three times: the router sends the work back to implementation twice, then escalates to the user; a passing gate resets the count.",
   "steps": [
     {
       "write": ".agent-system/state.json",

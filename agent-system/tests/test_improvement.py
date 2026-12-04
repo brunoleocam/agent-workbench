@@ -191,14 +191,13 @@ def test_registry_and_new_layers_are_wired() -> None:
     orchestrator = (PLUGIN / "agents/orchestrator.md").read_text(encoding="utf-8")
     for needle in ("security-reviewer", "validate_verification.py", "security_risk"):
         assert needle in orchestrator, needle
-    planner = (PLUGIN / "agents/planner.md").read_text(encoding="utf-8")
-    assert "EARS" in planner and "validate_spec.py" in planner
+    planning = (PLUGIN / "skills/feature/references/planning.md").read_text(encoding="utf-8")
+    assert "EARS" in planning and "validate_spec.py" in planning
     assert "EARS" in (PLUGIN / "rules/02-spec-driven-development.mdc").read_text(encoding="utf-8")
     reviewer = (PLUGIN / "agents/reviewer.md").read_text(encoding="utf-8")
     assert "Verification Audit" in reviewer
-    assert "Verification Audit" in (PLUGIN / "skills/code-review/SKILL.md").read_text(encoding="utf-8")
-    tester = (PLUGIN / "agents/tester.md").read_text(encoding="utf-8")
-    assert "check_proofs.py" in tester and "Expected result" in tester
+    proofs = (PLUGIN / "skills/implementation/references/proofs.md").read_text(encoding="utf-8")
+    assert "check_proofs.py" in proofs and "Expected result" in proofs
     rule = (PLUGIN / "rules/08-security-engineering.mdc").read_text(encoding="utf-8")
     assert rule.startswith("---") and "alwaysApply: false" in rule
     for skill in ("security-best-practices", "security-review", "lessons"):
@@ -214,7 +213,7 @@ def test_registry_and_new_layers_are_wired() -> None:
         assert f"### {name}" in contracts, name
         assert "contracts.md" in (PLUGIN / "agents" / f"{name}.md").read_text(encoding="utf-8"), name
     manifest = json.loads((PLUGIN / ".cursor-plugin/plugin.json").read_text(encoding="utf-8"))
-    assert manifest["version"] == "0.7.0"
+    assert manifest["version"] == "0.8.0"
     for readme in ("README.md", "README.pt-BR.md"):
         assert f"version-{manifest['version']}-" in (PLUGIN / readme).read_text(encoding="utf-8"), readme
 

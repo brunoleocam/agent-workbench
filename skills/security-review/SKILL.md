@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /security-review
 
-The plugin's security audit. It produces a report; it does not fix. A fix depends on the user's authorization and follows the normal flow (`/change-request` or `/bug-fix`).
+The plugin's security audit. It produces a report; it does not fix. A fix depends on the user's authorization and follows the normal flow (the change-request section of `feature`, or `/bug-fix`).
 
 Delegate to the `security-reviewer` subagent when available. Without it, follow this procedure in the current conversation.
 

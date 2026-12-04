@@ -349,6 +349,8 @@ def route(graph: dict, source: str, ctx: dict, result: str = "pass", revisions: 
         field = KINDS.get(str(target.get("kind")))
         if field:
             item[field] = target.get(field)
+        if target.get("skill"):
+            item["skill"] = target["skill"]
         answer["nodes"].append(item)
         label = f"on {edge['on']}" if "on" in edge else "any result"
         answer["reason"].append(f"{source} -> {edge['to']}: {', '.join([label, *why])}")
@@ -394,6 +396,8 @@ def mermaid(graph: dict) -> str:
     for node in graph.get("nodes") or []:
         kind = node.get("kind")
         detail = node.get("agent") if kind == "agent" else node.get("script") if kind == "script" else "human decision"
+        if kind == "agent" and node.get("skill"):
+            detail = f"{detail} / {node['skill']}"
         label = f"{node['id']}<br/>{detail}".replace('"', "'")
         if kind == "script":
             lines.append(f'    {node["id"]}[["{label}"]]')

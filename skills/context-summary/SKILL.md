@@ -1,6 +1,7 @@
 ---
 name: context-summary
 description: Produces a summary of up to 10 lines with goal, decisions, files, and next steps, ready to paste into a new chat. Use when the conversation got long, the subject changed, or the user wants to continue in another chat (resumo, resumir contexto, chat novo, continuar em outro chat).
+disable-model-invocation: true
 ---
 
 # Context summary

@@ -1,16 +1,18 @@
 ---
 name: architecture
-description: Runs the architecture pipeline for a new system or a structural change: interview with a capacity estimate, two or three options, ARCHITECTURE.md with scaling stages and ADRs, and review. Use before adding a database, cache, queue, or deploy unit without an approved contract (arquitetura, system design, como escalar).
+description: Architecture pipeline for a new system or a structural change, or one stage: interview with capacity estimate, two or three options, ARCHITECTURE.md with scaling stages and ADRs, review. Use before adding a database, cache, queue, or deploy unit without an approved contract (arquitetura, ADR).
 ---
 
 # Architecture
 
-Chains four skills, in this order:
+Four stages, in this order. Read each stage's file when you reach it, not before:
 
-1. [architecture-discovery](../architecture-discovery/SKILL.md): a short interview with recommended answers and a capacity estimate, producing `architecture/brief.md`.
-2. [architecture-options](../architecture-options/SKILL.md): two or three structurally different architectures in `architecture/options.md`, with trade-offs and a recommendation; the user chooses.
-3. [architecture-system](../architecture-system/SKILL.md): `ARCHITECTURE.md` with the ten sections, scaling stages with measurable triggers, and ADRs in the ADR folder (`adr_dir`, default `docs/architecture/ADR/`).
-4. [architecture-review](../architecture-review/SKILL.md): code and infrastructure compared against the contract, once there is something to review.
+1. [Discovery](references/stage-1-discovery.md): a short interview with recommended answers and a capacity estimate, producing `architecture/brief.md`.
+2. [Options](references/stage-2-options.md): two or three structurally different architectures in `architecture/options.md`, with trade-offs and a recommendation; the user chooses.
+3. [System](references/stage-3-system.md): `ARCHITECTURE.md` with the ten sections, scaling stages with measurable triggers, and ADRs in the ADR folder (`adr_dir`, default `docs/architecture/ADR/`). Also used to record a new architecture decision or move to the next scaling stage.
+4. [Review](references/stage-4-review.md): code and infrastructure compared against the contract, once there is something to review.
+
+To run one stage on its own (record an ADR, move to the next scaling stage, review a Dockerfile against the contract), read only that stage's file and follow it. The commands `/architecture-discovery`, `/architecture-options`, `/architecture-system`, and `/architecture-review` of earlier versions are now these stages: run `/architecture` and name the stage.
 
 The stance is scale by stages: start with the smallest design that serves today's peak and the brief, and write down which measured signal justifies each next step. The infrastructure target has no default; the interview always asks.
 
@@ -42,13 +44,13 @@ To revisit an approved stage (the system changed, the load changed, the user wan
 
 ## After the contract
 
-- The planner reads `ARCHITECTURE.md` before specifying, and the implementers before building.
-- A task that needs a database, cache, queue, external service, or deploy unit the contract does not name stops and goes through `change-request`.
-- When a stage trigger is reached, run `architecture-system` again to move to the next stage.
+- `ARCHITECTURE.md` is read before specifying a feature and before building it.
+- A task that needs a database, cache, queue, external service, or deploy unit the contract does not name stops and goes through the change-request section of `feature`.
+- When a stage trigger is reached, run the system stage again to move to the next stage.
 
 ## Shared references
 
-In [references/](references/):
+Shared files in [references/](references/):
 
 - [architecture-md-format.md](references/architecture-md-format.md): the ten sections and their minimum content.
 - [scaling-stages.md](references/scaling-stages.md): the usual progression and what justifies each step.

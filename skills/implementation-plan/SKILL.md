@@ -44,4 +44,4 @@ python .agent-system/scripts/check_drift.py --feature <slug> --stamp
 
 This adds a `- Baseline:` line (short content digests of each task's `Files:`) to every todo task. An executor runs `check_drift.py --feature <slug> --task TASK-NNN --strict` before touching anything and stops when it exits 1: someone changed those files after the plan was written. A change made by another task of the same plan that is done or in progress is expected and does not stop the executor. After an intentional re-plan, `--stamp --refresh` records the new baseline. The per-file stamp is adapted from [shadcn/improve](https://github.com/shadcn/improve) (MIT), which stamps a git commit into each plan.
 
-Do not commit the plan unless the user asks. When done, the next step is `implementation` or `tdd`, one task at a time.
+Do not commit the plan unless the user asks. When done, the next step is `implementation`, one task at a time.

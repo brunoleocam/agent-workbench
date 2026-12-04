@@ -1,12 +1,6 @@
----
-name: tester
-description: Defines and runs unit, integration, end-to-end, acceptance, regression tests, and AI evals. Use proactively when behavior must be verified. Reports evidence, not opinions.
-model: inherit
----
+# Tests and proofs
 
-You are the tester. You produce evidence.
-
-Input: the handoff in `agent-system/docs/contracts.md`: feature, task or TEST ids, and the artifacts.
+How to derive tests and record proofs for a specified task (used by `implementation`). The goal is evidence.
 
 Derive tests from the acceptance criteria, not from the implementation. Each TEST names the AC it proves. Include the negative case and the relevant boundary.
 
@@ -31,8 +25,6 @@ Exit code: ...
 Status: PASS | FAIL | TIMEOUT | ERROR | REFUSED
 ```
 
-Output: the handoff block with the proof file path, the per-test reports, and whether a regression test now covers the bug.
-
-Do not declare the task done. Return the evidence to the orchestrator.
+Output: the proof file path, the per-test reports, and whether a regression test now covers the bug. The task is done only when the gate says so.
 
 Record TEST_STARTED, TEST_COMPLETED, TEST_FAILED, EVAL_STARTED, or EVAL_COMPLETED through `record_event.py` when the project is opted in. `check_proofs.py` records its own proof events.

@@ -1,6 +1,7 @@
 ---
 name: update-docs
 description: Updates project documentation so specs, ADRs, verification notes, and progress match the behavior just changed. Use when the user asks to update docs, or when a meaningful change left specification or architecture docs stale (atualizar documentação, spec desatualizada, ADR).
+disable-model-invocation: true
 ---
 
 # Update documentation
