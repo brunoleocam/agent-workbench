@@ -15,6 +15,8 @@ Verification Audit: for each criterion, would the test fail if the requirement w
 
 For M or larger, the review goes to `<reviews_dir>/<slug>.md` with front matter `status` and `### FIND-NNN` findings (format in `agent-system/docs/artifacts.md`), which `validate_verification.py` reads. The security review (`security-reviewer`) complements this review and does not replace it.
 
+A blocker or major finding about behavior is proven by a run (failing test, repro, or command output) with the command in its evidence; an unproven one is at most minor. Style and future-only risks are left out.
+
 Final status: PASS, PASS_WITH_WARNINGS, or FAIL. The reviewer does not implement the fix unless the orchestrator asks.
 
 Return explicit findings with severity and evidence:

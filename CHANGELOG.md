@@ -2,6 +2,14 @@
 
 Versions before 0.7.0 are summarized under "New in" in the README.
 
+## Unreleased
+
+### Changed (ideas adapted from pstack, cursor/plugins, MIT)
+
+- `reviewer`: a blocker or major finding about behavior must be proven by a run (failing test, repro, or command output) with the command in its evidence; an unproven one is at most minor. Rule `05` says the same.
+- Rule `00` and the `CLAUDE.md` template: a brief to an explore or general-purpose subagent is self-contained (goal, scope, read-only, out of scope, no questions to the user, short answer format), because that subagent does not see the conversation.
+- `benchmark/README.md`: a blinding checklist for new rounds (preregistration, no experiment names in what the agent sees, repeated cells, negative control, ablation, adherence from the transcript, A/B order swap). It lists two gaps still open: the container user is named `bench`, and the blind review runs a single pass.
+
 ## 0.8.0 (2026-12-04)
 
 ### Changed (fewer skills and agents, ADR-0007)
