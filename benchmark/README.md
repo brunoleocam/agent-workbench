@@ -1,6 +1,6 @@
 # Benchmark: Claude Code with and without Agent Workbench
 
-Status: harness built and tested with a stub (no paid run yet). Specs are frozen once approved.
+Status: paid rounds have been run; results are in `results/` and `docs/progress/` (phases 3 to 9). The text below describes the original design (simple and medium tasks); later tasks and their frozen inputs are in `FROZEN-LONG.md` and `FROZEN-HARD.md`. Specs are frozen once approved.
 
 ## What is compared
 
