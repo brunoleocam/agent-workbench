@@ -27,6 +27,8 @@ Common problems include:
 
 Agent Workbench addresses these problems through a lightweight engineering workflow built around traceability, verification, and risk-aware decisions.
 
+Does it work better than the agent alone? See [what the benchmark showed](#what-the-benchmark-showed).
+
 ## Engineering philosophy
 
 The guiding principle is **Minimum Effective Engineering (MEE)**:
@@ -409,6 +411,26 @@ Extending the harness:
 - `/create-agent` — creates a specialized subagent and registers when the orchestrator should delegate to it.
 
 The anti-slop lint, `agent-system/scripts/lint_design.py`, blocks (P0) default indigo, purple-blue gradients, emoji icons, rounded cards with a side stripe, filler text, invented metrics, and placeholder image services, and warns (P1/P2) on raw colors and fonts outside the tokens, `transition: all`, removed focus outlines, and motion without reduced-motion. A color declared in the tokens or in the color section of `DESIGN.md` is the brand and passes; colors listed as forbidden in section 9 are not. In Claude Code, the hook runs it on every edited UI file and reports to the agent without blocking.
+
+## What the benchmark showed
+
+We ran the same tasks with Claude Code alone and with the plugin, and scored them with hidden tests the agent never saw. Four tasks (small HTTP APIs, from one session to five), three runs per arm, Claude Sonnet 5.5; the five-session task was repeated with Claude Haiku 5.5. **So far the benchmark does not show that Agent Workbench produces more correct code.**
+
+| Question | Result |
+|---|---|
+| More correct code? | **No.** With Sonnet, Claude Code alone passed every hidden test on all four tasks; the plugin did better on none. With Haiku, it passed more tests than the plugin did. |
+| Cost and time | Higher with the plugin: roughly 2 to 4 times with Sonnet; with Haiku about 8 times the cost and 4 times the time. |
+| Do the agent's own tests catch more bugs? | **Sometimes.** Share of injected bugs caught by the agent's tests: higher with the plugin on the three-session task (0.79 against 0.61), not different on the simple and medium ones. On the five-session task with Sonnet, counting only bugs the hidden tests also detect, the reduced configuration (below) caught 93% against 76% for Claude Code alone; the full plugin (78%) did not differ. With Haiku, Claude Code alone was already at 100%. |
+| Does the spec stay up to date across sessions? | Only partly. On the five-session task, the feature spec followed the changes in 12 of 12 later sessions with the reduced configuration and 6 of 12 with the full plugin. |
+
+The *reduced configuration* is a benchmark arm with the core rules, the verification scripts, the reviewer agent and two hooks, without skills. It is not an install option.
+
+Problems the benchmark found:
+
+- With Haiku, in all five plugin runs that got that far, the agent added a rule the spec did not have, which broke a specified behaviour. A review finding that would change specified behaviour now goes to the user. This fix has **not** been measured with agents.
+- A feature whose gate escalated to the user is not checked again in later sessions, so its spec can go stale. Not fixed.
+
+Limits: three runs per arm, one kind of project, two models, specs and hidden tests written by AI, plugin versions that changed between rounds. Not tested: teams, human review, existing large codebases, Cursor, and the design, architecture and debugging flows. Details: [benchmark](benchmark/README.md) and the [phase reports](docs/progress/).
 
 ## Human approval and automation
 
