@@ -110,6 +110,8 @@ This is one passing result among several comparisons (two arms, two models, more
 
 ## Proposals (not applied, each needs approval)
 
+Update: proposal 2 was applied after this report, in PR #24. Its effect on agent runs has not been measured, and the runs above used the plugin without it.
+
 1. **Make lean the product**, as the plan's second row says, and state the above plainly in the README.
 2. **A review finding that would change specified behaviour goes to the user.** A general rule for the reviewer and the Stop gate: report the gap, do not resolve it in code.
 3. The escalation fix from the Phase 8 report is still open.

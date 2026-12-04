@@ -35,7 +35,7 @@ The task inputs above are unchanged (specs, prompts, stage files, hidden tests),
 - `runner/run_long.py` and `runner/bench_lib.py`: model proof. Each session's `modelUsage` must list only the requested model; otherwise the run stops as `INVALID_MODEL` and is invalid. All 108 session results of Phase 8 (parts A and B) list only `claude-sonnet-5-5`, so the check would not have changed any earlier run.
 - After the Haiku pilot (approved): `runner/bench_lib.py` also treats a stop that waits for a decision without asking a question ("waiting on your decisions", "needs your decision", "needs your call") as waiting for the human; on the 151 earlier final messages it fires on 8, all real requests for a decision. `policy-hard.json` accepts hyphenated spellings ("final-window", "public-sale") in its conflict rule. Every arm gets both. The pilot moved to `runs-hard-haiku-pilot0/` (calibration only) and all 9 Haiku runs start from scratch. Phase 8 ran with the earlier rules.
 - New: `roundhard-haiku.ps1`, which writes to `runs-hard-haiku/`, and `runner/relevant.py`, the relevant-mutant catch rate. `runner/mutation.py` is unchanged; it is listed because `relevant.py` takes its operators and sample from it.
-- The plugin (`agents/`, `skills/`, `rules/`, `hooks/`, `agent-system/`) is identical to `main`.
+- The plugin (`agents/`, `skills/`, `rules/`, `hooks/`, `agent-system/`) was identical to `main` at the time of the runs (before PR #24).
 
 Tag: `haiku-frozen`.
 
