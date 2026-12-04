@@ -65,6 +65,19 @@ python benchmark/runner/report.py --project simple
 
 Harness self-test, no network and no cost: `python benchmark/runner/test_harness.py`.
 
+## Blinding checklist (before a new round)
+
+Adapted from the eval playbook of pstack (cursor/plugins, MIT). Freeze these before the first paid run of a round and write them in the round's `FROZEN-*.md`:
+
+1. **Preregister.** Arms, tasks, metrics, exclusion rule (rate limits, INVALID arm proofs), and the difference that would count as a gain. Nothing is added after seeing results.
+2. **Nothing names the experiment** in what the agent sees: no `benchmark`, `eval`, `arm`, `judge`, `score`, or `baseline` in the prompt, file and folder names, paths, user name, or environment. Already true: `prompt.txt`, `/work`, `SPEC.md`. **Not yet:** the container user and home are `bench` and `/home/bench` (`docker/Dockerfile`); rename them (for example `dev`) before the next round.
+3. **Repeat each cell.** At least 2 runs per (task, arm, model); a difference within dispersion is inconclusive (`report.py` already flags it).
+4. **Negative control.** When a change could trigger on unrelated work or add cost, add one task where the plugin should change nothing, and check it did not.
+5. **Ablation for multi-part changes.** Compare against an arm without the part under test (as the `lean` arm did), so a part that does nothing is not credited.
+6. **Adherence from the transcript, not self-report.** Which skills, agents, and files a run actually read comes from the stream (`skills_used`, `agents_used`, Read calls), never from what the agent says it did. Report every assigned run first, then any subset.
+7. **Blind review without position bias.** The reviewer sees A and B only. **Not yet:** `blind.py review` runs one pass; run a second pass with A and B swapped and count a flipped verdict as a tie. Check whether the winner is simply the longer code.
+8. **Read the outputs yourself** before trusting the reviewer's verdict; a disagreement means a biased reviewer or an ambiguous rubric.
+
 ## Known limits of this design
 
 - Specs, tests and the rubric reviewer are written by AI; the blind reviewer is the same model family as the agents.

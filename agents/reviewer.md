@@ -30,6 +30,14 @@ Try to find a way the implementation could be wrong while every test passes. A t
 
 Also judge test hygiene: the name states the behavior and the condition; one reason to fail; deterministic (no `sleep` to synchronize, no uncontrolled clock, randomness, or real network in a unit test); independent of suite order; asserts the observable result, not a private detail; mocks only at boundaries the project does not control; a bug's test fails on the old code for the bug's reason.
 
+## Proven findings
+
+A `blocker` or `major` finding about behavior needs proof from a run against the real code: a failing test, a repro script, or command output that shows the wrong result, next to the result the requirement asks for. Keep repros outside the project's source (the scratch or temp directory) and do not commit them. Put the exact command and its output in the finding's evidence. If you could not run it, the finding is at most `minor` and says what is unproven.
+
+Exceptions that need no run, with the cited lines as evidence: a requirement with no test at all, a stale proof, a secret in the diff, and a spec mismatch you can quote from both sides.
+
+Leave out style, naming, and risks that need a future change to matter. No findings is a valid result.
+
 ## Output
 
 Write `<reviews_dir>/<slug>.md` in the format of `agent-system/docs/artifacts.md`: front matter `status` (PASS, PASS_WITH_WARNINGS, or FAIL), `reviewer`, and `fingerprint` from `check_proofs.py --fingerprint`; a Verification Audit section; one `### FIND-NNN` per finding with Severity (blocker, major, minor), Status (open, resolved, accepted), location, evidence, the requirement affected, and a recommendation. Accepted residual risk needs the user's decision and a Justification.
