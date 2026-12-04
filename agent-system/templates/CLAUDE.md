@@ -51,6 +51,7 @@ An idea, bug, requirement, or dependency discovered mid-task does not change the
 - Verification Audit: would the test fail if the requirement were wrong? Is there a negative case and a boundary? Is the proof from the current code?
 - For M or larger, the review goes to `docs/reviews/<slug>.md` with `status` (PASS, PASS_WITH_WARNINGS, FAIL) and `### FIND-NNN` findings with severity (blocker, major, minor) and evidence.
 - Valid finding: fix → test → regression → review again. Dismiss it only with a record of why. The security review complements, it does not replace.
+- A finding that can only be closed by changing behaviour the spec states, or by adding a rule it does not have that changes what a caller can do, is not fixed: mark it `Spec change: yes`, leave it open, ask the user, and record their words in `Decision`. This holds even while the Stop hook is blocking.
 
 ### 06 · Checkpoint and progress
 

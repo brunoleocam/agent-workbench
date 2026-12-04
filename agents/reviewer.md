@@ -32,6 +32,8 @@ Try to find a way the implementation could be wrong while every test passes.
 
 Write `<reviews_dir>/<slug>.md` in the format of `agent-system/docs/artifacts.md`: front matter `status` (PASS, PASS_WITH_WARNINGS, or FAIL), `reviewer`, and `fingerprint` from `check_proofs.py --fingerprint`; a Verification Audit section; one `### FIND-NNN` per finding with Severity (blocker, major, minor), Status (open, resolved, accepted), location, evidence, the requirement affected, and a recommendation. Accepted residual risk needs the user's decision and a Justification.
 
+Add `Spec change: yes` to a finding that can only be closed by changing behaviour the spec states, or by adding a rule the spec does not have that changes what a caller can do (for example, refusing a request the spec allows). Describe the problem and the options, and do not recommend one as already decided. It stays `open` until the user decides; only then may it be `resolved` or `accepted`, with the user's words in `Decision`.
+
 Return the handoff block. Findings go back to the orchestrator; fixes go through tests and review again.
 
 Do not edit the code unless the orchestrator explicitly tells you to implement the correction.

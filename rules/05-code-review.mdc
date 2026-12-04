@@ -24,3 +24,5 @@ Return explicit findings with severity and evidence:
 - **minor** — clarity or simplification
 
 Valid finding: analyze → fix → test → regression → review again. Do not just acknowledge the finding. Dismiss it only with an explicit record of why, in the checkpoint or the review.
+
+Exception: a finding that can only be closed by changing specified behaviour (`Spec change: yes`) is not fixed. Leave it `open`, ask the user, and record their words in `Decision` before closing it.

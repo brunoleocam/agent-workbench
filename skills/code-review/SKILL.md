@@ -45,7 +45,7 @@ For each finding:
 
 If there is no finding, say so and cite what was compared (requirement, spec, tests run).
 
-For M or larger, write `<reviews_dir>/<slug>.md` (default `docs/reviews/`): front matter `status`, `reviewer`, and `fingerprint` (from `check_proofs.py --fingerprint`), the Verification Audit section, and one `### FIND-NNN` per finding with `- Severity:`, `- Status:` (open, resolved, accepted) and, if accepted, `- Justification:`. Format in `agent-system/docs/artifacts.md`. `validate_verification.py` reads this file.
+For M or larger, write `<reviews_dir>/<slug>.md` (default `docs/reviews/`): front matter `status`, `reviewer`, and `fingerprint` (from `check_proofs.py --fingerprint`), the Verification Audit section, and one `### FIND-NNN` per finding with `- Severity:`, `- Status:` (open, resolved, accepted) and, if accepted, `- Justification:`. A finding that can only be closed by changing specified behaviour has `- Spec change: yes`: it stays open until the user decides, then records `- Decision:` with their words. Format in `agent-system/docs/artifacts.md`. `validate_verification.py` reads this file.
 
 A valid finding is not closed with an "acknowledged". Fix it, test it, run the regression, and review again. Dismiss a finding only with the reason written in the checkpoint or the review note.
 

@@ -117,6 +117,8 @@ fingerprint: <digest from check_proofs.py --fingerprint>
 - Status: open               # open | resolved | accepted
 - Location: tests/test_reset.py:40
 - Justification: required when Status is accepted
+- Spec change: yes          # only when closing it changes specified behaviour
+- Decision: the user's words, required to resolve or accept a Spec change finding
 ```
 
 ## Security report
@@ -125,4 +127,4 @@ Same front matter. `### SEC-NNN` findings with `Severity` (CRITICAL, HIGH, MEDIU
 
 ## Gate policy
 
-Blocks: open `blocker`, `CRITICAL`, and `HIGH`; any `accepted` without `Justification`; a review or security report with status FAIL. Open `major` and `MEDIUM` are a warning (they block with `--strict`). A review is required from M; a security review, with `security_risk` HIGH or CRITICAL.
+Blocks: open `blocker`, `CRITICAL`, and `HIGH`; any `accepted` without `Justification`; a review or security report with status FAIL. Open `major` and `MEDIUM` are a warning (they block with `--strict`). An open `Spec change` finding of severity major or MEDIUM and above blocks as waiting for the user, and a closed one without a `Decision` blocks. When a pending decision is all that is left, the `Stop` hook lets the session end and tells the user. A review is required from M; a security review, with `security_risk` HIGH or CRITICAL.

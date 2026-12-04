@@ -46,6 +46,8 @@ FIELD_ALIASES = {
     "classification": ("classification", "classificação", "classificacao"),
     "location": ("location", "local"),
     "justification": ("justification", "justificativa"),
+    "spec_change": ("spec change", "mudança de spec", "mudanca de spec"),
+    "decision": ("decision", "decisão", "decisao"),
     "verification_criterion": ("fix verification",),
     "baseline": ("baseline",),
     "out_of_scope": ("out of scope", "fora de escopo"),
