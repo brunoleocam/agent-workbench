@@ -32,6 +32,9 @@ DEFAULT_PRICES = {"input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_creati
 USAGE_FIELDS = {"input_tokens": "input", "output_tokens": "output", "cache_read_input_tokens": "cache_read", "cache_creation_input_tokens": "cache_creation"}
 TRANSCRIPT_MAX_BYTES = 50 * 1024 * 1024
 GATE_TIMEOUT = 15
+WAITING_CODE = "needs-user-decision"
+# A review that is FAIL only because of a pending decision does not ask for more work.
+REVIEW_FAILED_CODES = {"review-failed", "security review-failed"}
 SHOWN_FAILURES = 6
 MAX_OPEN = 1  # open features checked per stop (the most recent); one gate run fits the hook timeout
 
@@ -146,8 +149,8 @@ def cost_usd(tokens: dict, prices: dict) -> float:
     return sum(tokens.get(name, 0) * prices[name] for name in prices) / 1_000_000
 
 
-def run_gate(root: Path, feature: str) -> tuple[int | None, list[str]]:
-    """Exit code and FAIL messages of the gate; None when it could not run in time (the caller fails open)."""
+def run_gate(root: Path, feature: str) -> tuple[int | None, list[dict]]:
+    """Exit code and FAIL items of the gate; None when it could not run in time (the caller fails open)."""
     try:
         done = subprocess.run(
             [sys.executable, "-I", str(SCRIPTS / "validate_verification.py"), "--root", str(root), "--feature", feature, "--json", "--no-record"],
@@ -160,10 +163,9 @@ def run_gate(root: Path, feature: str) -> tuple[int | None, list[str]]:
     except json.JSONDecodeError:
         data = {}
     if done.returncode == 2:
-        return 2, [str(data.get("error") or (done.stderr or "configuration error").strip()[:200])]
+        return 2, [{"code": "config", "message": str(data.get("error") or (done.stderr or "configuration error").strip()[:200])}]
     items = data.get("results") if isinstance(data.get("results"), list) else []
-    fails = [str(item.get("message")) for item in items if isinstance(item, dict) and item.get("level") == "FAIL"]
-    return done.returncode, fails
+    return done.returncode, [item for item in items if isinstance(item, dict) and item.get("level") == "FAIL"]
 
 
 def artifact_digest(root: Path, feature: str) -> str:
@@ -304,7 +306,7 @@ def decide(root: Path, payload: dict) -> dict:
     failing = None
     changed = False
     for feature, item in candidates:
-        code, fails = run_gate(root, feature)
+        code, items = run_gate(root, feature)
         if code is None:
             return {}  # the gate could not run in time: fail open, change nothing
         if code == 0:
@@ -315,19 +317,31 @@ def decide(root: Path, payload: dict) -> dict:
             changed = True
             continue
         if failing is None:
-            failing = (feature, item, code, fails)
+            failing = (feature, item, code, items)
     if failing is None:
         if changed:
             state["stop_gate"] = gate
             save_state(root, state)
         return {}
 
-    feature, item, code, fails = failing
+    feature, item, code, items = failing
+    fails = [str(entry.get("message")) for entry in items]
     entry = gate["features"].setdefault(feature, {"blocks": 0})
     config = settings(root)
     waive = (f"`python .agent-system/scripts/record_event.py --event STOP_GATE_WAIVED --feature {feature} --summary \"<the user's words>\"`"
              " (only when the user says so)")
     progress = f"{fingerprint}:{artifact_digest(root, feature)}"
+    pending = ", ".join(sorted({str(one.get("ref")) for one in items if one.get("code") == WAITING_CODE}))
+    if pending and all(one.get("code") == WAITING_CODE or one.get("code") in REVIEW_FAILED_CODES for one in items):
+        # Only the user can move this on: let the session stop, without counting a block or escalating.
+        if entry.get("waiting_fp") == progress:
+            return {}
+        entry["waiting_fp"] = progress
+        state["stop_gate"] = gate
+        save_state(root, state)
+        record(root, "STOP_GATE_WAITING", f"stop gate waits for the user on {feature}", pending, feature, "orchestrator")
+        return {"systemMessage": (f"Agent Workbench: {feature} waits for your decision on {pending}. "
+                                  "Closing it changes behaviour the spec states; the finding in the review describes it.")}
     if entry.get("last_fp") == progress and not subagent_in_flight(root, parse_time(item.get("at"))):
         return escalate(root, state, gate, feature, entry, progress, "no_progress",
                         f"Agent Workbench: {feature} stopped again without passing the gate and without changing the code since the last reminder. "
@@ -353,8 +367,9 @@ def decide(root: Path, payload: dict) -> dict:
     record(root, "STOP_GATE_BLOCKED", f"stop blocked for {feature}", f"block {entry['blocks']}/{config['max_blocks']}, US$ {spent:.2f}", feature, "orchestrator")
     shown = "; ".join(fails[:SHOWN_FAILURES]) + (f"; and {len(fails) - SHOWN_FAILURES} more" if len(fails) > SHOWN_FAILURES else "")
     what = "has no valid spec or tasks for the gate" if code == 2 else "does not pass the gate"
+    hold = f" Do not change the code for {pending}: it waits for the user's decision, so ask the user." if pending else ""
     return {"decision": "block", "reason": (
         f"Agent Workbench: {feature} is {item.get('effective')} and {what}: `python .agent-system/scripts/validate_verification.py --feature {feature}` "
         f"({shown or 'see its output'}). Keep working until it exits 0 "
-        f"(attempt {entry['blocks']} of {config['max_blocks']}). If you are waiting for the user's decision (spec, ADR, or risk approval), say so and stop."
+        f"(attempt {entry['blocks']} of {config['max_blocks']}). If you are waiting for the user's decision (spec, ADR, or risk approval), say so and stop." + hold
     )}

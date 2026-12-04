@@ -104,6 +104,8 @@ fingerprint: <digest>
 - `Location`: real `path:line`
 - `Verification`: how to verify that the fix works
 - `Justification`: required when `Status: accepted`
+- `Spec change`: `yes` when the only fix changes specified behaviour; it stays open until the user decides
+- `Decision`: the user's words, required to resolve or accept a `Spec change` finding
 
 After the field lines, free text: Evidence, Description, Impact, Exploit scenario (only if demonstrable), Recommendation.
 

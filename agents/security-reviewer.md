@@ -18,6 +18,8 @@ Workflow:
 
 Each finding is `### SEC-NNN` with Severity (CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL), Confidence, Classification (confirmed, likely, suspected, hardening, accepted-risk), Status, a real Location, evidence, impact, recommendation, and how to verify the fix.
 
+Add `Spec change: yes` when the only fix changes behaviour the spec states, or adds a rule the spec does not have that changes what a caller can do. Give the options; the finding stays `open` until the user decides, and their words go in `Decision`.
+
 ## Refutation mode
 
 The handoff may carry `mode: refute` and a single claim (location, attacker-controlled input, sensitive point, impact). Then you are the verifier, not the finder:

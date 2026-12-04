@@ -46,6 +46,18 @@ def check_findings(doc: Document, label: str, kind: str, report: Report) -> None
         if status not in FINDING_STATUS:
             report.fail("finding-status", f"{label} {block.id} has unknown status '{status}' (open, resolved, accepted).", block.id)
             continue
+        if truthy(block.get("spec_change"), False):
+            # Closing it changes behaviour the spec states, so only the user can: the finding stays open until then.
+            serious = severity in BLOCKING or severity in SERIOUS
+            if status == "open":
+                add = report.fail if serious else report.warn
+                add("needs-user-decision", f"{label} {block.id} ({severity}) needs the user's decision: {block.title}. "
+                    "Do not change the code to close it; explain the options and ask.", block.id)
+                continue
+            if not block.get("decision"):
+                report.fail("decision-missing", f"{label} {block.id} changes specified behaviour and is {status} without a Decision "
+                            "(the user's words). If the user has not decided, set it back to open and ask.", block.id)
+                continue
         if status == "accepted" and not block.get("justification"):
             report.fail("accepted-without-justification", f"{label} {block.id} is accepted as residual risk without a Justification.", block.id)
         elif status == "open" and severity in BLOCKING:

@@ -15,6 +15,8 @@ Small local adjustment: update the code and the tests of the current task.
 
 Change to a requirement, spec, or architecture: create a Change Request in `docs/changes/` and update the affected artifacts before continuing.
 
+Behaviour the spec states changes only with the user's decision. This includes closing a gap or a risk found in review by adding a rule the spec does not have: describe the problem and the options, ask, and keep the specified behaviour until the user answers. In a review or security report the finding carries `Spec change: yes`. Recording your own choice is not the user's decision.
+
 New dependency or task: record the task and the dependency explicitly. Example: `TASK-X: Implement checkout` depends on `TASK-Z: Reserve inventory`. Do not hide the dependency's resolution inside unrelated work.
 
 Then resume the original task.
